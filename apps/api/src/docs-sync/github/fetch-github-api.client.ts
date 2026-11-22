@@ -35,14 +35,20 @@ export class FetchGithubApiClient implements GithubApiClient {
         ? repoInfo.default_branch
         : 'main';
 
-    const ref = await this.getJson(
-      `${base}/git/ref/heads/${encodeURIComponent(defaultBranch)}`,
+    let baseSha = await this.tryResolveBranchSha(
+      base,
       headers,
+      defaultBranch,
     );
-    const baseSha =
-      typeof (ref.object as GhJson | undefined)?.sha === 'string'
-        ? ((ref.object as GhJson).sha as string)
-        : null;
+    if (!baseSha) {
+      // Empty GitHub repos have no refs — seed README on default branch, then PR.
+      await this.bootstrapEmptyRepo({
+        base,
+        headers,
+        defaultBranch,
+      });
+      baseSha = await this.tryResolveBranchSha(base, headers, defaultBranch);
+    }
     if (!baseSha) {
       throw new Error('Could not resolve default branch SHA');
     }
@@ -81,6 +87,55 @@ export class FetchGithubApiClient implements GithubApiClient {
       branch,
       filesWritten: files.length,
     };
+  }
+
+  /** Returns tip SHA or null when the branch does not exist (empty repo → 404/409). */
+  private async tryResolveBranchSha(
+    base: string,
+    headers: Record<string, string>,
+    branch: string,
+  ): Promise<string | null> {
+    try {
+      const ref = await this.getJson(
+        `${base}/git/ref/heads/${encodeURIComponent(branch)}`,
+        headers,
+      );
+      const sha = (ref.object as GhJson | undefined)?.sha;
+      return typeof sha === 'string' ? sha : null;
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (
+        msg.includes('GitHub API 404') ||
+        msg.includes('GitHub API 409') ||
+        msg.includes('Git Repository is empty')
+      ) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  private async bootstrapEmptyRepo(input: {
+    base: string;
+    headers: Record<string, string>;
+    defaultBranch: string;
+  }): Promise<void> {
+    const { base, headers, defaultBranch } = input;
+    await this.request(
+      `${base}/contents/${encodeURIComponent('README.md')}`,
+      {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: 'chore: initial commit (Scoutbook docs sync bootstrap)',
+          content: Buffer.from(
+            '# Repository\n\nInitialized so Scoutbook can open docs-sync PRs.\n',
+            'utf8',
+          ).toString('base64'),
+          branch: defaultBranch,
+        }),
+      },
+    );
   }
 
   private async upsertFile(input: {
