@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "apps/api/package.json": {
-    "mtime": 1791636451.0297656,
-    "seen": 1791636919.2972922,
-    "ast_hash": "9bfda9cae5d3cd9dcda46dbb6e52556b",
+    "mtime": 1796797372.9080422,
+    "seen": 1796797951.8236616,
+    "ast_hash": "cd8c5a26192afa478164227f8ae4e720",
     "semantic_hash": ""
   },
   "apps/api/src/app.controller.spec.ts": {
@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/app-sidebar.tsx": {
-    "mtime": 1796796664.9111092,
-    "seen": 1796796689.5123544,
-    "ast_hash": "e89ae1b3e6a1777ab1c723fd0d918e9c",
+    "mtime": 1796797937.277898,
+    "seen": 1796797951.8308246,
+    "ast_hash": "42a5c7fecbd1959a8fca64cd92d0d4c1",
     "semantic_hash": ""
   },
   "apps/web/src/components/feature-badges.tsx": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/layouts/DashboardLayout.tsx": {
-    "mtime": 1792415076.2866416,
-    "seen": 1792415248.8811753,
-    "ast_hash": "e38eeb7ca2549c87f6b49a86a244a9f5",
+    "mtime": 1796797930.638769,
+    "seen": 1796797951.8315246,
+    "ast_hash": "39bca513eed048063b4baf05370514e0",
     "semantic_hash": ""
   },
   "apps/web/src/lib/api-envelope.ts": {
@@ -918,8 +918,8 @@
     "semantic_hash": ""
   },
   "apps/api/openapi/openapi.yaml": {
-    "mtime": 1796796689.3340456,
-    "seen": 1796796689.5163732,
+    "mtime": 1796797489.3259592,
+    "seen": 1796797951.835164,
     "ast_hash": "dae26e867e9b153588c5c8e289aeacae",
     "semantic_hash": ""
   },
@@ -936,8 +936,8 @@
     "semantic_hash": ""
   },
   "docs/api/openapi.yaml": {
-    "mtime": 1796796689.3340456,
-    "seen": 1796796689.5165358,
+    "mtime": 1796797489.3259592,
+    "seen": 1796797951.8353515,
     "ast_hash": "dae26e867e9b153588c5c8e289aeacae",
     "semantic_hash": ""
   },
@@ -1056,9 +1056,9 @@
     "semantic_hash": ""
   },
   "apps/api/scripts/after-compile.sh": {
-    "mtime": 1790489224.9151857,
-    "seen": 1790495549.7594035,
-    "ast_hash": "2d273fd5c788b95a49a9f381dfc50529",
+    "mtime": 1796797414.614638,
+    "seen": 1796797951.8236637,
+    "ast_hash": "7a767c9733c531efc21aec18a6b9be83",
     "semantic_hash": ""
   },
   "apps/api/src/features/dto/advance-feature-stage.dto.ts": {
@@ -2625,6 +2625,12 @@
     "mtime": 1796796683.3050976,
     "seen": 1796796689.5191877,
     "ast_hash": "5395b7858d4aa42173720e881a067f29",
+    "semantic_hash": ""
+  },
+  "ecosystem.config.cjs": {
+    "mtime": 1796797416.2520096,
+    "seen": 1796797951.8327074,
+    "ast_hash": "3a681e459065eb2202e6822fc8788465",
     "semantic_hash": ""
   }
 }

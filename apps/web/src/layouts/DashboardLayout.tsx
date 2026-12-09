@@ -8,17 +8,18 @@ import { AppHeader } from '@web/components/app-header';
 import { AppSidebar } from '@web/components/app-sidebar';
 
 function crumbForPath(pathname: string) {
-  if (pathname === '/') return 'Dashboard';
-  if (pathname.startsWith('/features/new')) return 'Features / New';
-  if (pathname.match(/^\/features\/\d+/)) return 'Features / Detail';
-  if (pathname.startsWith('/features')) return 'Features';
-  if (pathname.startsWith('/board')) return 'Board';
-  if (pathname.startsWith('/lifecycle')) return 'Lifecycle';
-  if (pathname.startsWith('/graph')) return 'Graph';
-  if (pathname.startsWith('/decisions')) return 'Decisions Needed';
-  if (pathname.startsWith('/ambiguity')) return 'Ambiguity tracking';
-  if (pathname.startsWith('/inventory')) return 'Test inventory';
-  if (pathname.startsWith('/settings')) return 'Settings';
+  if (pathname === '/') return 'Home';
+  if (pathname.startsWith('/features/new')) return 'Delivery / New feature';
+  if (pathname.match(/^\/features\/\d+/)) return 'Delivery / Feature';
+  if (pathname.startsWith('/features')) return 'Delivery / Features';
+  if (pathname.startsWith('/import')) return 'Delivery / Import project';
+  if (pathname.startsWith('/board')) return 'Overview / Board';
+  if (pathname.startsWith('/lifecycle')) return 'Delivery / Lifecycle';
+  if (pathname.startsWith('/graph')) return 'Delivery / Dependency graph';
+  if (pathname.startsWith('/decisions')) return 'Process / Decisions needed';
+  if (pathname.startsWith('/ambiguity')) return 'Process / Ambiguity tracking';
+  if (pathname.startsWith('/inventory')) return 'Quality / Test inventory';
+  if (pathname.startsWith('/settings')) return 'System / Settings';
   return 'Workspace';
 }
 
