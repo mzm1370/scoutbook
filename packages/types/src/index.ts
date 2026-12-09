@@ -446,6 +446,8 @@ export interface AiScoutingSuggestion {
 
 export interface AiSuggestScoutingResult {
   suggestions: AiScoutingSuggestion[];
+  /** Peer Features used as examples (RFC 0044). */
+  referencesUsed?: AiSuggestReference[];
 }
 
 export interface AiApplyScoutingRequest {
@@ -455,6 +457,44 @@ export interface AiApplyScoutingRequest {
 export interface AiApplyScoutingResult {
   added: number;
   rows: ScoutingEntry[];
+}
+
+/** Opt-in cross-project text drafts (RFC 0044). */
+export type AiSuggestSection =
+  | 'new-feature'
+  | 'import-enhance'
+  | 'scouting'
+  | 'rfc-check'
+  | 'implementation-log';
+
+export const AI_SUGGEST_SECTIONS: AiSuggestSection[] = [
+  'new-feature',
+  'import-enhance',
+  'scouting',
+  'rfc-check',
+  'implementation-log',
+];
+
+export interface AiSuggestReference {
+  id: number;
+  projectId: number;
+  title: string;
+}
+
+export interface AiSuggestFieldsRequest {
+  targetProjectId: number;
+  section: AiSuggestSection;
+  /** Current form values (may be empty). */
+  fields: Record<string, string>;
+  featureId?: number;
+  referenceFeatureIds?: number[];
+  /** Default true — pull examples from other Projects. */
+  includeOtherProjects?: boolean;
+}
+
+export interface AiSuggestFieldsResult {
+  suggestions: Record<string, string>;
+  referencesUsed: AiSuggestReference[];
 }
 
 /** Draft scouting row from project import heuristics (RFC 0042). */

@@ -23,6 +23,7 @@ import {
 import { Input } from '@scoutbook/ui/components/input';
 import { useAbility } from '@web/auth/AbilityContext';
 import { useAuth } from '@web/auth/AuthContext';
+import { AiFieldSuggestButton } from '@web/components/ai-field-suggest-button';
 import { PageHeader } from '@web/components/page-header';
 import { notifySuccess, projectImportApi } from '@web/lib/api';
 import { useProject } from '@web/projects/ProjectContext';
@@ -119,7 +120,7 @@ export function ProjectImportPage() {
         title="Import from GitHub"
         description={
           activeProject
-            ? `Applies into project “${activeProject.name}”. Paste a repo URL, review drafts, then PO Apply.`
+            ? `Applies into Settings project “${activeProject.name}”. After Analyze, Enhance can refine text using Features from other Projects.`
             : 'Select or add a project first, then paste a GitHub URL to bootstrap a Feature.'
         }
         actions={
@@ -182,9 +183,39 @@ export function ProjectImportPage() {
         <div className="mt-6 grid gap-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">
-                {preview.owner}/{preview.repo}
-              </CardTitle>
+              <div className="flex items-start justify-between gap-2">
+                <CardTitle className="text-base">
+                  {preview.owner}/{preview.repo}
+                </CardTitle>
+                <AiFieldSuggestButton
+                  section="import-enhance"
+                  label="Enhance"
+                  fields={{
+                    title: preview.suggestedTitle,
+                    problem: preview.suggestedProblem,
+                    poNotes: preview.poNotes,
+                    developerNotes: preview.developerNotes,
+                    qaNotes: preview.qaNotes,
+                  }}
+                  disabled={applying}
+                  onSuggested={(suggestions) => {
+                    setPreview((prev) => {
+                      if (!prev) return prev;
+                      return {
+                        ...prev,
+                        suggestedTitle:
+                          suggestions.title ?? prev.suggestedTitle,
+                        suggestedProblem:
+                          suggestions.problem ?? prev.suggestedProblem,
+                        poNotes: suggestions.poNotes ?? prev.poNotes,
+                        developerNotes:
+                          suggestions.developerNotes ?? prev.developerNotes,
+                        qaNotes: suggestions.qaNotes ?? prev.qaNotes,
+                      };
+                    });
+                  }}
+                />
+              </div>
               <CardDescription>
                 {preview.description}
                 {preview.usedDocsSyncToken

@@ -7,12 +7,15 @@ import { encryptToken } from '@api/docs-sync/token-crypto.js';
 const KEY =
   '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
-describe('AiService (RFC 0041)', () => {
+describe('AiService (RFC 0041 / 0044)', () => {
   const connectionRepo = {
     findOneBy: vi.fn(),
     create: vi.fn(),
     save: vi.fn(),
     remove: vi.fn(),
+  };
+  const featuresRepo = {
+    find: vi.fn(),
   };
   const featuresService = {
     findById: vi.fn(),
@@ -20,6 +23,9 @@ describe('AiService (RFC 0041)', () => {
   const scoutingService = {
     listForFeature: vi.fn(),
     create: vi.fn(),
+  };
+  const docsSyncService = {
+    requireProjectEntity: vi.fn(),
   };
   const config = {
     get: vi.fn((name: string) =>
@@ -35,10 +41,14 @@ describe('AiService (RFC 0041)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     connectionRepo.create.mockImplementation((row) => row);
+    featuresRepo.find.mockResolvedValue([]);
+    docsSyncService.requireProjectEntity.mockResolvedValue({ id: 1 });
     service = new AiService(
       connectionRepo as never,
+      featuresRepo as never,
       featuresService as never,
       scoutingService as never,
+      docsSyncService as never,
       config as never,
       xai as never,
     );
@@ -99,6 +109,7 @@ describe('AiService (RFC 0041)', () => {
   it('suggest without key → 400', async () => {
     featuresService.findById.mockResolvedValue({
       id: 1,
+      projectId: 1,
       title: 'Auth',
       problem: 'Need login',
       riskTier: 'P1',
@@ -116,6 +127,7 @@ describe('AiService (RFC 0041)', () => {
   it('suggest falls back to XAI_API_KEY env when no Settings row', async () => {
     featuresService.findById.mockResolvedValue({
       id: 1,
+      projectId: 1,
       title: 'Auth',
       problem: 'Need login',
       riskTier: 'P1',
@@ -162,11 +174,23 @@ describe('AiService (RFC 0041)', () => {
   it('suggest returns parsed drafts from mocked xAI', async () => {
     featuresService.findById.mockResolvedValue({
       id: 1,
+      projectId: 1,
       title: 'Auth',
       problem: 'Need login',
       riskTier: 'P1',
       processTrack: 'RFC',
     });
+    featuresRepo.find.mockResolvedValue([
+      {
+        id: 9,
+        projectId: 2,
+        title: 'Peer login',
+        problem: 'Users cannot sign in',
+        currentStage: 'SCOUTING',
+        riskTier: 'P1',
+        processTrack: 'RFC',
+      },
+    ]);
     scoutingService.listForFeature.mockResolvedValue([]);
     connectionRepo.findOneBy.mockResolvedValue({
       userId: 7,
@@ -188,7 +212,45 @@ describe('AiService (RFC 0041)', () => {
     const result = await service.suggestScouting(1, 7);
     expect(result.suggestions).toHaveLength(1);
     expect(result.suggestions[0]?.question).toBe('Who owns login UX?');
+    expect(result.referencesUsed?.[0]?.title).toBe('Peer login');
     expect(scoutingService.create).not.toHaveBeenCalled();
+  });
+
+  it('suggestFields returns drafts using peer Features (RFC 0044)', async () => {
+    connectionRepo.findOneBy.mockResolvedValue({
+      userId: 7,
+      encryptedApiKey: encryptToken('xai_test_key_xxxx', KEY),
+      apiKeyLastFour: 'xxxx',
+    });
+    featuresRepo.find.mockResolvedValue([
+      {
+        id: 9,
+        projectId: 2,
+        title: 'Checkout',
+        problem: 'Cart never syncs',
+        currentStage: 'RFC',
+        riskTier: 'P2',
+        processTrack: 'RFC',
+      },
+    ]);
+    vi.mocked(xai.completeJson).mockResolvedValue(
+      JSON.stringify({
+        suggestions: {
+          title: 'Cart sync for guests',
+          problem: 'Guest carts disappear between devices.',
+        },
+      }),
+    );
+
+    const result = await service.suggestFields(7, {
+      targetProjectId: 1,
+      section: 'new-feature',
+      fields: { title: '', problem: 'cart' },
+    });
+
+    expect(result.suggestions.title).toContain('Cart');
+    expect(result.referencesUsed[0]?.id).toBe(9);
+    expect(docsSyncService.requireProjectEntity).toHaveBeenCalledWith(1);
   });
 
   it('apply creates INVESTIGATING scouting rows', async () => {

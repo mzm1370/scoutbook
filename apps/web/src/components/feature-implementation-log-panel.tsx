@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from '@scoutbook/ui/components/select';
 import { Textarea } from '@scoutbook/ui/components/textarea';
+import { AiFieldSuggestButton } from '@web/components/ai-field-suggest-button';
 import { implementationLogApi, notifySuccess } from '@web/lib/api';
 import { startEffectAsync } from '@web/lib/effect-async';
 import { IMPLEMENTATION_LOG_STATUS_LABELS } from '@web/lib/labels';
@@ -83,12 +84,15 @@ export function FeatureImplementationLogPanel({
     control,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyValues,
     mode: 'onTouched',
   });
+  const summaryValue = watch('summary') ?? '';
 
   useEffect(() => {
     return startEffectAsync(async (ctl) => {
@@ -183,7 +187,25 @@ export function FeatureImplementationLogPanel({
               </Field>
 
               <Field data-invalid={!!errors.summary}>
-                <FieldLabel>What was built</FieldLabel>
+                <div className="flex items-center justify-between gap-2">
+                  <FieldLabel>What was built</FieldLabel>
+                  {canWrite ? (
+                    <AiFieldSuggestButton
+                      section="implementation-log"
+                      featureId={featureId}
+                      fields={{ summary: summaryValue }}
+                      disabled={isSubmitting}
+                      onSuggested={(suggestions) => {
+                        if (suggestions.summary) {
+                          setValue('summary', suggestions.summary, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          });
+                        }
+                      }}
+                    />
+                  ) : null}
+                </div>
                 <Textarea
                   className="min-h-20"
                   maxLength={500}

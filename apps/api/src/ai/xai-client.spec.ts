@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import {
   fetchXaiChatClient,
+  parseFieldSuggestions,
   parseScoutingSuggestions,
 } from '@api/ai/xai-client.js';
 
@@ -33,6 +34,25 @@ describe('parseScoutingSuggestions', () => {
     expect(() => parseScoutingSuggestions('not json')).toThrow(
       BadRequestException,
     );
+  });
+});
+
+describe('parseFieldSuggestions', () => {
+  it('keeps only allowed keys', () => {
+    const out = parseFieldSuggestions(
+      JSON.stringify({
+        suggestions: {
+          title: 'Cart sync',
+          problem: 'Guests lose carts',
+          junk: 'nope',
+        },
+      }),
+      ['title', 'problem'],
+    );
+    expect(out).toEqual({
+      title: 'Cart sync',
+      problem: 'Guests lose carts',
+    });
   });
 });
 

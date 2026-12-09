@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
@@ -271,41 +271,40 @@ export function FeatureScoutingPanel({
                 : null}
             </CardDescription>
           </div>
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button
               type="button"
               variant="outline"
-              className="min-h-11 w-full shrink-0 touch-manipulation sm:w-auto"
+              size="sm"
               disabled={loading || seeding || missingTemplateCount === 0}
               onClick={() => void onSeedChecklist()}
             >
               {seeding ? (
                 <>
-                  <Loader2 className="animate-spin" aria-hidden />
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
                   Seeding…
                 </>
               ) : missingTemplateCount === 0 ? (
-                'Checklist seeded'
+                'Seeded'
               ) : (
-                `Seed checklist (${missingTemplateCount})`
+                `Seed (${missingTemplateCount})`
               )}
             </Button>
             {canWrite ? (
               <Button
                 type="button"
-                variant="secondary"
-                className="min-h-11 w-full shrink-0 touch-manipulation sm:w-auto"
+                variant="ghost"
+                size="sm"
+                className="gap-1 text-muted-foreground hover:text-foreground"
                 disabled={loading || suggesting}
                 onClick={() => void onSuggestAi()}
               >
                 {suggesting ? (
-                  <>
-                    <Loader2 className="animate-spin" aria-hidden />
-                    Suggesting…
-                  </>
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
                 ) : (
-                  'Suggest with AI'
+                  <Sparkles className="size-3.5" aria-hidden />
                 )}
+                {suggesting ? '…' : 'Suggest'}
               </Button>
             ) : null}
           </div>

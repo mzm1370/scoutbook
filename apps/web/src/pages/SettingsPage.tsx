@@ -348,9 +348,9 @@ export function SettingsPage() {
       ) : null}
 
       {!loading ? (
-        <div className="grid gap-6">
-          <Card>
-            <CardHeader>
+        <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4 sm:gap-6">
+          <Card className="min-w-0 overflow-hidden">
+            <CardHeader className="gap-2 px-4 sm:px-6">
               <div className="mb-1 flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Settings2 className="size-4" aria-hidden />
               </div>
@@ -362,22 +362,25 @@ export function SettingsPage() {
                 {!isPo ? ' Only a Product Owner can manage projects.' : null}
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4">
+            <CardContent className="grid min-w-0 gap-4 px-4 sm:px-6">
               {projects.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   No projects yet. Add one to create Features and sync docs.
                 </p>
               ) : (
-                <ul className="grid gap-3">
+                <ul className="grid min-w-0 gap-3">
                   {projects.map((project) => (
                     <li
                       key={project.id}
-                      className="flex flex-col gap-3 rounded-lg border border-border/80 p-3 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex min-w-0 flex-col gap-3 rounded-lg border border-border/80 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                     >
-                      <div className="min-w-0 space-y-1">
-                        <p className="truncate font-medium">{project.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {project.repoUrl} · {AUTH_MODE_LABELS[project.authMode]}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <p className="break-words font-medium leading-snug">
+                          {project.name}
+                        </p>
+                        <p className="break-all text-xs text-muted-foreground">
+                          {project.repoUrl} ·{' '}
+                          {AUTH_MODE_LABELS[project.authMode]}
                           {project.tokenLastFour
                             ? ` · …${project.tokenLastFour}`
                             : ''}
@@ -385,7 +388,7 @@ export function SettingsPage() {
                         {project.lastPrUrl ? (
                           <a
                             href={project.lastPrUrl}
-                            className="text-xs underline underline-offset-2"
+                            className="inline-block break-all text-xs underline underline-offset-2"
                             target="_blank"
                             rel="noreferrer"
                           >
@@ -394,12 +397,14 @@ export function SettingsPage() {
                         ) : null}
                       </div>
                       {isPo ? (
-                        <div className="flex flex-col gap-2 sm:flex-row">
+                        <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:shrink-0">
                           <Button
                             type="button"
                             variant="secondary"
-                            className="min-h-11"
-                            disabled={syncingId === project.id || !project.hasToken}
+                            className="min-h-11 w-full touch-manipulation px-2 sm:w-auto sm:px-3"
+                            disabled={
+                              syncingId === project.id || !project.hasToken
+                            }
                             onClick={() => void onSync(project)}
                           >
                             {syncingId === project.id ? (
@@ -410,7 +415,7 @@ export function SettingsPage() {
                           <Button
                             type="button"
                             variant="outline"
-                            className="min-h-11"
+                            className="min-h-11 w-full touch-manipulation px-2 sm:w-auto sm:px-3"
                             onClick={() => openEdit(project)}
                           >
                             Edit
@@ -418,7 +423,7 @@ export function SettingsPage() {
                           <Button
                             type="button"
                             variant="outline"
-                            className="min-h-11"
+                            className="min-h-11 w-full touch-manipulation px-2 sm:w-auto sm:px-3"
                             onClick={() => void onDelete(project)}
                           >
                             Delete
@@ -433,7 +438,7 @@ export function SettingsPage() {
               {isPo ? (
                 <Button
                   type="button"
-                  className="min-h-11 w-full sm:w-auto"
+                  className="min-h-11 w-full touch-manipulation sm:w-auto"
                   onClick={openCreate}
                 >
                   Add project
@@ -442,7 +447,7 @@ export function SettingsPage() {
 
               {isPo && showForm ? (
                 <form
-                  className="grid gap-4 rounded-lg border border-dashed border-border p-3 sm:p-4"
+                  className="grid min-w-0 gap-4 rounded-lg border border-dashed border-border p-3 sm:p-4"
                   onSubmit={handleSubmit((values) => void onSave(values))}
                   noValidate
                 >
@@ -454,7 +459,7 @@ export function SettingsPage() {
                       <FieldLabel htmlFor="projectName">Name</FieldLabel>
                       <Input
                         id="projectName"
-                        className="min-h-11"
+                        className="min-h-11 w-full"
                         placeholder="Storefront"
                         autoComplete="off"
                         {...register('name')}
@@ -465,7 +470,7 @@ export function SettingsPage() {
                       <FieldLabel htmlFor="repoUrl">Repository</FieldLabel>
                       <Input
                         id="repoUrl"
-                        className="min-h-11"
+                        className="min-h-11 w-full"
                         placeholder="https://github.com/owner/repo"
                         autoComplete="off"
                         {...register('repoUrl')}
@@ -485,7 +490,7 @@ export function SettingsPage() {
                               field.onChange(v as DocsSyncAuthMode)
                             }
                           >
-                            <SelectTrigger className="min-h-11 w-full">
+                            <SelectTrigger className="h-11 min-h-11 w-full">
                               <SelectValue placeholder="Auth mode" />
                             </SelectTrigger>
                             <SelectContent>
@@ -511,7 +516,7 @@ export function SettingsPage() {
                         <Input
                           id="token"
                           type="password"
-                          className="min-h-11"
+                          className="min-h-11 w-full"
                           placeholder="github_pat_…"
                           autoComplete="off"
                           {...register('token')}
@@ -524,7 +529,7 @@ export function SettingsPage() {
                           <FieldLabel htmlFor="githubAppId">App id</FieldLabel>
                           <Input
                             id="githubAppId"
-                            className="min-h-11"
+                            className="min-h-11 w-full"
                             {...register('githubAppId')}
                           />
                           <FieldError errors={[errors.githubAppId]} />
@@ -537,7 +542,7 @@ export function SettingsPage() {
                           </FieldLabel>
                           <Input
                             id="githubInstallationId"
-                            className="min-h-11"
+                            className="min-h-11 w-full"
                             {...register('githubInstallationId')}
                           />
                           <FieldError errors={[errors.githubInstallationId]} />
@@ -555,7 +560,7 @@ export function SettingsPage() {
                           <Textarea
                             id="githubAppPrivateKey"
                             rows={4}
-                            className="min-h-24 font-mono text-xs"
+                            className="min-h-24 w-full font-mono text-xs"
                             {...register('githubAppPrivateKey')}
                           />
                           <FieldError errors={[errors.githubAppPrivateKey]} />
@@ -566,7 +571,7 @@ export function SettingsPage() {
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Button
                       type="submit"
-                      className="min-h-11"
+                      className="min-h-11 w-full touch-manipulation sm:w-auto"
                       disabled={isSubmitting}
                     >
                       {isSubmitting ? (
@@ -577,7 +582,7 @@ export function SettingsPage() {
                     <Button
                       type="button"
                       variant="outline"
-                      className="min-h-11"
+                      className="min-h-11 w-full touch-manipulation sm:w-auto"
                       onClick={() => {
                         setShowForm(false);
                         setEditing(null);
@@ -591,8 +596,8 @@ export function SettingsPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
+          <Card className="min-w-0 overflow-hidden">
+            <CardHeader className="gap-2 px-4 sm:px-6">
               <CardTitle className="text-base">AI assistant (Grok)</CardTitle>
               <CardDescription>
                 Use a key from{' '}
@@ -607,7 +612,7 @@ export function SettingsPage() {
                 .
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4">
+            <CardContent className="grid min-w-0 gap-4 px-4 sm:px-6">
               {aiConnection?.hasKey ? (
                 <p className="text-sm text-muted-foreground">
                   Grok key saved · …{aiConnection.apiKeyLastFour}
@@ -619,7 +624,7 @@ export function SettingsPage() {
               )}
               {canManageAi ? (
                 <form
-                  className="grid gap-4"
+                  className="grid min-w-0 gap-4"
                   onSubmit={handleSubmitAi((values) => void onSaveAi(values))}
                   noValidate
                 >
@@ -631,7 +636,7 @@ export function SettingsPage() {
                       <Input
                         id="aiApiKey"
                         type="password"
-                        className="min-h-11"
+                        className="min-h-11 w-full"
                         placeholder="xai-…"
                         autoComplete="off"
                         {...registerAi('apiKey')}
@@ -642,7 +647,7 @@ export function SettingsPage() {
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Button
                       type="submit"
-                      className="min-h-11"
+                      className="min-h-11 w-full touch-manipulation sm:w-auto"
                       disabled={aiSubmitting}
                     >
                       {aiSubmitting ? (
@@ -654,7 +659,7 @@ export function SettingsPage() {
                       <Button
                         type="button"
                         variant="outline"
-                        className="min-h-11"
+                        className="min-h-11 w-full touch-manipulation sm:w-auto"
                         onClick={() => void onClearAi()}
                       >
                         Clear key

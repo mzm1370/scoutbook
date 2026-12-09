@@ -49,15 +49,15 @@ export function ProjectSwitcher() {
   if (locked) {
     return (
       <div
-        className="flex min-w-0 max-w-[11rem] items-center gap-1.5 sm:max-w-[14rem]"
+        className="flex min-h-10 min-w-0 max-w-[9.5rem] shrink items-center gap-1.5 sm:max-w-[14rem]"
         title="Project is fixed while viewing a Feature"
       >
         <FolderGit2
           aria-hidden
-          className="hidden size-4 shrink-0 text-muted-foreground sm:block"
+          className="hidden size-4 shrink-0 text-muted-foreground md:block"
         />
         <span
-          className="truncate rounded-md border border-border/80 bg-muted/40 px-2 py-1.5 text-xs text-muted-foreground sm:text-sm"
+          className="flex h-10 min-h-10 w-full min-w-0 items-center truncate rounded-lg border border-border bg-muted/40 px-2.5 text-sm text-muted-foreground"
           aria-label={`Project ${activeProject?.name ?? '—'} (locked on Feature detail)`}
         >
           {activeProject?.name ?? 'Project'}
@@ -67,10 +67,10 @@ export function ProjectSwitcher() {
   }
 
   return (
-    <div className="flex min-w-0 max-w-[11rem] items-center gap-1.5 sm:max-w-[14rem]">
+    <div className="flex min-w-0 max-w-[9.5rem] shrink items-center gap-1.5 sm:max-w-[14rem]">
       <FolderGit2
         aria-hidden
-        className="hidden size-4 shrink-0 text-muted-foreground sm:block"
+        className="hidden size-4 shrink-0 text-muted-foreground md:block"
       />
       <Select
         value={activeProjectId != null ? String(activeProjectId) : undefined}
@@ -79,8 +79,7 @@ export function ProjectSwitcher() {
         }}
       >
         <SelectTrigger
-          size="sm"
-          className="h-9 min-h-9 w-full min-w-0 border-border/80 bg-background text-xs sm:text-sm"
+          className="h-10 min-h-10 w-full min-w-0 rounded-lg border-border bg-background px-2.5 text-sm hover:bg-muted/60"
           aria-label="Active project"
         >
           <SelectValue placeholder="Project" />

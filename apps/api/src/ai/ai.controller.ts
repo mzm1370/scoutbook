@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Post,
   Put,
   UseGuards,
 } from '@nestjs/common';
@@ -17,12 +18,20 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type { AiConnection, AuthUser } from '@scoutbook/types';
+import type {
+  AiConnection,
+  AiSuggestFieldsResult,
+  AuthUser,
+} from '@scoutbook/types';
 import { CheckPolicies } from '@api/auth/casl/check-policies.decorator.js';
 import { CurrentUser } from '@api/auth/decorators/current-user.decorator.js';
 import { PoliciesGuard } from '@api/auth/guards/policies.guard.js';
 import { AiService } from '@api/ai/ai.service.js';
 import { AiConnectionResponseDto } from '@api/ai/dto/ai-connection-response.dto.js';
+import {
+  AiSuggestFieldsDto,
+  AiSuggestFieldsResultDto,
+} from '@api/ai/dto/ai-suggest-fields.dto.js';
 import { UpsertAiConnectionDto } from '@api/ai/dto/upsert-ai-connection.dto.js';
 import { ApiFailureEnvelopeDto } from '@api/common/dto/error-response.dto.js';
 
@@ -38,6 +47,22 @@ export class AiController {
   @ApiUnauthorizedResponse({ type: ApiFailureEnvelopeDto })
   getConnection(@CurrentUser() user: AuthUser): Promise<AiConnection> {
     return this.aiService.getConnection(user.id);
+  }
+
+  @Post('suggest-fields')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Suggest short process field text using other Projects’ Features (RFC 0044)',
+  })
+  @ApiOkResponse({ type: AiSuggestFieldsResultDto })
+  @ApiBadRequestResponse({ type: ApiFailureEnvelopeDto })
+  @ApiUnauthorizedResponse({ type: ApiFailureEnvelopeDto })
+  suggestFields(
+    @Body() dto: AiSuggestFieldsDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<AiSuggestFieldsResult> {
+    return this.aiService.suggestFields(user.id, dto);
   }
 
   @Put('connection')

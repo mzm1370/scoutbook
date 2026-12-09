@@ -34,6 +34,7 @@ import {
   SelectValue,
 } from '@scoutbook/ui/components/select';
 import { Textarea } from '@scoutbook/ui/components/textarea';
+import { AiFieldSuggestButton } from '@web/components/ai-field-suggest-button';
 import { notifySuccess, rfcCheckApi } from '@web/lib/api';
 import { startEffectAsync } from '@web/lib/effect-async';
 import { RFC_CHECK_STATUS_LABELS } from '@web/lib/labels';
@@ -113,6 +114,8 @@ export function FeatureRfcCheckPanel({
     control,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -121,6 +124,7 @@ export function FeatureRfcCheckPanel({
   });
 
   const status = useWatch({ control, name: 'status' });
+  const summaryValue = watch('summary') ?? '';
 
   useEffect(() => {
     return startEffectAsync(async (ctl) => {
@@ -256,7 +260,23 @@ export function FeatureRfcCheckPanel({
               </Field>
 
               <Field data-invalid={!!errors.summary}>
-                <FieldLabel htmlFor="rfc-summary">Summary</FieldLabel>
+                <div className="flex items-center justify-between gap-2">
+                  <FieldLabel htmlFor="rfc-summary">Summary</FieldLabel>
+                  <AiFieldSuggestButton
+                    section="rfc-check"
+                    featureId={featureId}
+                    fields={{ summary: summaryValue }}
+                    disabled={isSubmitting}
+                    onSuggested={(suggestions) => {
+                      if (suggestions.summary) {
+                        setValue('summary', suggestions.summary, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        });
+                      }
+                    }}
+                  />
+                </div>
                 <Textarea
                   id="rfc-summary"
                   rows={2}

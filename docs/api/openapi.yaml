@@ -2036,6 +2036,38 @@ paths:
       security: *a35
       summary: Delete own AI API key
       tags: *a36
+  /ai/suggest-fields:
+    post:
+      operationId: suggestFields
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiSuggestFieldsDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSuggestFieldsResultDto"
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a35
+      summary: Suggest short process field text using other Projects’ Features (RFC 0044)
+      tags: *a36
   /features/{id}/ai/suggest-scouting:
     post:
       operationId: suggest
@@ -4164,6 +4196,68 @@ components:
         - hasKey
         - apiKeyLastFour
         - updatedAt
+    AiSuggestFieldsDto:
+      type: object
+      properties:
+        targetProjectId:
+          type: number
+          example: 1
+        section:
+          type: string
+          enum:
+            - new-feature
+            - import-enhance
+            - scouting
+            - rfc-check
+            - implementation-log
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            title: ""
+            problem: Need login
+        featureId:
+          type: number
+        referenceFeatureIds:
+          maxItems: 8
+          type: array
+          items:
+            type: number
+        includeOtherProjects:
+          type: boolean
+          default: true
+      required:
+        - targetProjectId
+        - section
+        - fields
+    AiSuggestReferenceDto:
+      type: object
+      properties:
+        id:
+          type: number
+        projectId:
+          type: number
+        title:
+          type: string
+      required:
+        - id
+        - projectId
+        - title
+    AiSuggestFieldsResultDto:
+      type: object
+      properties:
+        suggestions:
+          type: object
+          additionalProperties:
+            type: string
+        referencesUsed:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiSuggestReferenceDto"
+      required:
+        - suggestions
+        - referencesUsed
     UpsertAiConnectionDto:
       type: object
       properties:

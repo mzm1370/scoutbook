@@ -23,19 +23,20 @@ export function AppHeader({ crumb }: { crumb?: string }) {
   const { user, logout } = useAuth();
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur supports-backdrop-filter:bg-background/70 sm:gap-3 sm:px-4">
-      <SidebarTrigger className="-ml-0.5 size-9 touch-manipulation" />
+    <header className="sticky top-0 z-20 flex h-14 min-w-0 shrink-0 items-center gap-1.5 overflow-x-hidden border-b bg-background/90 px-2 backdrop-blur supports-backdrop-filter:bg-background/70 sm:gap-3 sm:px-4">
+      <SidebarTrigger className="-ml-0.5 size-9 shrink-0 touch-manipulation" />
       <Separator orientation="vertical" className="mr-1 hidden h-4 sm:block" />
-      <div className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="hidden min-w-0 flex-1 items-center gap-2 sm:flex">
         <p className="truncate text-sm text-muted-foreground">
           {crumb ?? 'Workspace'}
         </p>
       </div>
+      <div className="min-w-0 flex-1 sm:hidden" aria-hidden />
       <ProjectSwitcher />
 
       {user ? (
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex min-h-10 items-center gap-2 rounded-lg border px-2 py-1.5 text-left outline-none touch-manipulation hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50">
+          <DropdownMenuTrigger className="flex h-10 min-h-10 items-center gap-2 rounded-lg border px-2.5 text-left outline-none touch-manipulation hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50">
             <Avatar size="sm">
               <AvatarFallback>{initials(user.email)}</AvatarFallback>
             </Avatar>
@@ -43,7 +44,9 @@ export function AppHeader({ crumb }: { crumb?: string }) {
               <span className="truncate text-sm font-medium leading-none">
                 {user.email}
               </span>
-              <span className="mt-1 text-xs text-muted-foreground">{user.role}</span>
+              <span className="mt-0.5 text-xs leading-none text-muted-foreground">
+                {user.role}
+              </span>
             </div>
             <ChevronsUpDown className="hidden size-4 text-muted-foreground sm:block" />
           </DropdownMenuTrigger>

@@ -28,6 +28,7 @@ import {
 } from '@scoutbook/ui/components/select';
 import { Textarea } from '@scoutbook/ui/components/textarea';
 import { useAuth } from '@web/auth/AuthContext';
+import { AiFieldSuggestButton } from '@web/components/ai-field-suggest-button';
 import { PageHeader } from '@web/components/page-header';
 import { featuresApi, notifySuccess } from '@web/lib/api';
 import { PROCESS_TRACK_LABELS, RISK_TIER_LABELS } from '@web/lib/labels';
@@ -118,9 +119,9 @@ export function NewFeaturePage() {
     <>
       <PageHeader
         title="New Feature"
-        description={`Project: ${activeProject?.name ?? '—'}. Three short fields — add Scouting and RFC later.`}
+        description={`Project: ${activeProject?.name ?? '—'}. Short fields — deepen later in Scouting.`}
         actions={
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" size="sm">
             <Link to="/features">Cancel</Link>
           </Button>
         }
@@ -133,7 +134,31 @@ export function NewFeaturePage() {
       >
         <FieldGroup>
           <Field data-invalid={!!errors.title}>
-            <FieldLabel htmlFor="feature-title">Title</FieldLabel>
+            <div className="flex items-center justify-between gap-2">
+              <FieldLabel htmlFor="feature-title">Title</FieldLabel>
+              <AiFieldSuggestButton
+                section="new-feature"
+                fields={{
+                  title: watch('title') ?? '',
+                  problem: watch('problem') ?? '',
+                }}
+                disabled={isSubmitting}
+                onSuggested={(suggestions) => {
+                  if (suggestions.title) {
+                    setValue('title', suggestions.title, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    });
+                  }
+                  if (suggestions.problem) {
+                    setValue('problem', suggestions.problem, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    });
+                  }
+                }}
+              />
+            </div>
             <Input
               id="feature-title"
               autoFocus

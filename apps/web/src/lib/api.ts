@@ -18,6 +18,8 @@ import type {
   AiApplyScoutingRequest,
   AiApplyScoutingResult,
   AiConnection,
+  AiSuggestFieldsRequest,
+  AiSuggestFieldsResult,
   AiSuggestScoutingResult,
   AnalyzeProjectImportRequest,
   ApplyProjectImportRequest,
@@ -607,6 +609,14 @@ export const aiApi = {
   ) {
     return httpClient.post<AiApplyScoutingResult>(
       `/features/${featureId}/ai/apply-scouting`,
+      payload,
+      token,
+    );
+  },
+
+  suggestFields(token: string, payload: AiSuggestFieldsRequest) {
+    return httpClient.post<AiSuggestFieldsResult>(
+      '/ai/suggest-fields',
       payload,
       token,
     );

@@ -112,6 +112,44 @@ export function parseScoutingSuggestions(
   return out;
 }
 
+/** Parse `{ suggestions: { field: text } }` from model output (RFC 0044). */
+export function parseFieldSuggestions(
+  raw: string,
+  allowedKeys: string[],
+): Record<string, string> {
+  const jsonText = extractJson(raw);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch {
+    throw new BadRequestException('AI response was not valid JSON');
+  }
+  const bag =
+    parsed &&
+    typeof parsed === 'object' &&
+    (parsed as { suggestions?: unknown }).suggestions &&
+    typeof (parsed as { suggestions: unknown }).suggestions === 'object' &&
+    !Array.isArray((parsed as { suggestions: unknown }).suggestions)
+      ? ((parsed as { suggestions: Record<string, unknown> }).suggestions)
+      : parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : null;
+  if (!bag) {
+    throw new BadRequestException(
+      'AI response must be { suggestions: { field: string } }',
+    );
+  }
+  const allow = new Set(allowedKeys);
+  const out: Record<string, string> = {};
+  for (const key of allow) {
+    const value = bag[key];
+    if (typeof value !== 'string') continue;
+    const trimmed = value.trim().slice(0, 500);
+    if (trimmed) out[key] = trimmed;
+  }
+  return out;
+}
+
 function extractJson(raw: string): string {
   const trimmed = raw.trim();
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) return trimmed;

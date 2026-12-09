@@ -82,7 +82,11 @@ Board: `/board` — 8-stage Kanban (RFC 0011).
 - AI connection: `GET|PUT|DELETE /ai/connection` — per-user encrypted SpaceXSI
   (xAI) key (RFC 0041)
 - AI scouting assist: `POST /features/:id/ai/suggest-scouting`,
-  `POST .../ai/apply-scouting` — drafts then human Apply (RFC 0041)
+  `POST .../ai/apply-scouting` — drafts then human Apply (RFC 0041);
+  scouting Suggest includes other Projects’ Features as examples (RFC 0044)
+- Cross-project AI fields: `POST /ai/suggest-fields` — opt-in drafts for
+  new-feature / import-enhance / rfc-check / implementation-log using peer
+  Project Features (RFC 0044)
 - Project import: `POST /project-import/analyze` (auth),
   `POST /project-import/apply` (**PO**) — GitHub URL → Feature + scouting (RFC 0042);
   Apply requires `projectId` (RFC 0043)
@@ -91,7 +95,7 @@ Board: `/board` — 8-stage Kanban (RFC 0011).
   list/board/graph filter by active project (RFC 0043)
 - Web routes: `/features`, `/features/new`, `/features/:id`, `/board`, `/decisions`,
   `/ambiguity`, `/inventory`, `/import`, `/settings` (Projects + AI key)
-- RFCs: `0002`–`0012`, `0018`–`0043`
+- RFCs: `0002`–`0012`, `0018`–`0044`
 
 ## Import aliases
 
