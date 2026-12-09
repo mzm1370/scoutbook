@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/pages/FeatureDetailPage.tsx": {
-    "mtime": 1793189121.3681102,
-    "seen": 1793189216.6403875,
-    "ast_hash": "17bf26a0476d9dc54feb064ddeecd607",
+    "mtime": 1796798882.9855614,
+    "seen": 1796798901.0103953,
+    "ast_hash": "ffaed46558400fef7a95d8f2b036e129",
     "semantic_hash": ""
   },
   "apps/web/src/pages/FeaturesPage.tsx": {
@@ -2631,6 +2631,12 @@
     "mtime": 1796797416.2520096,
     "seen": 1796797951.8327074,
     "ast_hash": "3a681e459065eb2202e6822fc8788465",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/feature-detail-section.tsx": {
+    "mtime": 1796798868.0557458,
+    "seen": 1796798901.0091553,
+    "ast_hash": "f4a7f3b424bce5e054e387c4c0f84d94",
     "semantic_hash": ""
   }
 }
