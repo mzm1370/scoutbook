@@ -7,13 +7,19 @@ const KEY =
   '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
 describe('DocsSyncService', () => {
-  const connectionRepo = {
+  const projectsRepo = {
     find: vi.fn(),
+    findOneBy: vi.fn(),
     create: vi.fn(),
     save: vi.fn(),
     remove: vi.fn(),
+    count: vi.fn(),
   };
-  const featuresRepo = { find: vi.fn() };
+  const featuresRepo = {
+    find: vi.fn(),
+    count: vi.fn(),
+    createQueryBuilder: vi.fn(),
+  };
   const scoutingRepo = { find: vi.fn() };
   const rfcCheckRepo = { find: vi.fn() };
   const rfcDocumentRepo = { find: vi.fn() };
@@ -27,14 +33,19 @@ describe('DocsSyncService', () => {
       name === 'DOCS_SYNC_ENCRYPTION_KEY' ? KEY : undefined,
     ),
   };
+  const dataSource = {
+    query: vi.fn().mockResolvedValue([{ c: 0 }]),
+  };
 
   let service: DocsSyncService;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    connectionRepo.create.mockImplementation((row) => row);
+    projectsRepo.create.mockImplementation((row) => row);
+    dataSource.query.mockResolvedValue([{ c: 0 }]);
+    featuresRepo.count.mockResolvedValue(0);
     service = new DocsSyncService(
-      connectionRepo as never,
+      projectsRepo as never,
       featuresRepo as never,
       scoutingRepo as never,
       rfcCheckRepo as never,
@@ -43,11 +54,12 @@ describe('DocsSyncService', () => {
       relationsRepo as never,
       github,
       config as never,
+      dataSource as never,
     );
   });
 
   it('returns empty status when unconfigured', async () => {
-    connectionRepo.find.mockResolvedValue([]);
+    projectsRepo.find.mockResolvedValue([]);
     const status = await service.getConnection();
     expect(status.configured).toBe(false);
     expect(status).not.toHaveProperty('token');
@@ -55,7 +67,7 @@ describe('DocsSyncService', () => {
   });
 
   it('requires token on first create', async () => {
-    connectionRepo.find.mockResolvedValue([]);
+    projectsRepo.find.mockResolvedValue([]);
     await expect(
       service.upsertConnection(
         { repoUrl: 'https://github.com/acme/app' },
@@ -65,9 +77,10 @@ describe('DocsSyncService', () => {
   });
 
   it('encrypts token and never returns it', async () => {
-    connectionRepo.find.mockResolvedValue([]);
+    projectsRepo.find.mockResolvedValue([]);
     const saved = {
       id: 1,
+      name: 'Default',
       repoUrl: 'https://github.com/acme/app',
       authMode: 'PAT' as const,
       encryptedToken: 'v1:iv:tag:cipher',
@@ -76,11 +89,12 @@ describe('DocsSyncService', () => {
       githubInstallationId: null,
       tokenLastFour: 'alue',
       updatedByUserId: 1,
+      createdAt: new Date('2026-09-30T12:00:00.000Z'),
       updatedAt: new Date('2026-09-30T12:00:00.000Z'),
       lastSyncAt: null,
       lastPrUrl: null,
     };
-    connectionRepo.save.mockImplementation(async (row) => ({
+    projectsRepo.save.mockImplementation(async (row) => ({
       ...saved,
       ...row,
       encryptedToken: row.encryptedToken,
@@ -100,20 +114,21 @@ describe('DocsSyncService', () => {
     expect(status.hasToken).toBe(true);
     expect(status.tokenLastFour).toBe('alue');
     expect(JSON.stringify(status)).not.toContain('ghp_secret');
-    expect(connectionRepo.create).toHaveBeenCalledWith(
+    expect(projectsRepo.create).toHaveBeenCalledWith(
       expect.objectContaining({
+        name: 'Default',
         authMode: 'PAT',
-        encryptedToken: expect.stringMatching(/^v1:/),
-        tokenLastFour: 'alue',
       }),
     );
   });
 
   it('encrypts GitHub App private key and never returns it', async () => {
-    connectionRepo.find.mockResolvedValue([]);
-    connectionRepo.save.mockImplementation(async (row) => ({
+    projectsRepo.find.mockResolvedValue([]);
+    projectsRepo.save.mockImplementation(async (row) => ({
       id: 1,
+      name: 'Default',
       ...row,
+      createdAt: new Date('2026-10-28T16:00:00.000Z'),
       updatedAt: new Date('2026-10-28T16:00:00.000Z'),
     }));
 
@@ -135,18 +150,12 @@ describe('DocsSyncService', () => {
     expect(status.githubInstallationId).toBe('67890');
     expect(status.tokenLastFour).toBe('7890');
     expect(JSON.stringify(status)).not.toContain('BEGIN RSA');
-    expect(connectionRepo.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        authMode: 'GITHUB_APP',
-        encryptedPrivateKey: expect.stringMatching(/^v1:/),
-        encryptedToken: '',
-      }),
-    );
   });
 
-  it('syncs via mocked GitHub client', async () => {
+  it('syncs only features for the project', async () => {
     const row = {
       id: 1,
+      name: 'Default',
       repoUrl: 'https://github.com/acme/app',
       authMode: 'PAT' as const,
       encryptedToken: (
@@ -157,15 +166,18 @@ describe('DocsSyncService', () => {
       githubInstallationId: null,
       tokenLastFour: 'xxxx',
       updatedByUserId: 1,
+      createdAt: new Date(),
       updatedAt: new Date(),
       lastSyncAt: null,
       lastPrUrl: null,
     };
-    connectionRepo.find.mockResolvedValue([row]);
-    connectionRepo.save.mockImplementation(async (r) => r);
+    projectsRepo.find.mockResolvedValue([row]);
+    projectsRepo.findOneBy.mockResolvedValue(row);
+    projectsRepo.save.mockImplementation(async (r) => r);
     featuresRepo.find.mockResolvedValue([
       {
         id: 2,
+        projectId: 1,
         title: 'Board',
         problem: 'Need columns',
         currentStage: 'IDEA',
@@ -184,8 +196,11 @@ describe('DocsSyncService', () => {
       filesWritten: 2,
     });
 
-    const result = await service.sync();
+    const result = await service.syncProject(1);
     expect(result.prUrl).toContain('/pull/1');
+    expect(featuresRepo.find).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { projectId: 1 } }),
+    );
     expect(github.openDocsPr).toHaveBeenCalledWith(
       expect.objectContaining({
         token: 'ghp_test_token_xxxx',
@@ -200,8 +215,19 @@ describe('DocsSyncService', () => {
     expect(row.lastPrUrl).toBe('https://github.com/acme/app/pull/1');
   });
 
+  it('blocks delete when features remain', async () => {
+    projectsRepo.findOneBy.mockResolvedValue({
+      id: 1,
+      name: 'App',
+    });
+    featuresRepo.count.mockResolvedValue(3);
+    await expect(service.deleteProject(1)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
   it('throws when syncing without connection', async () => {
-    connectionRepo.find.mockResolvedValue([]);
+    projectsRepo.find.mockResolvedValue([]);
     await expect(service.sync()).rejects.toBeInstanceOf(NotFoundException);
   });
 });

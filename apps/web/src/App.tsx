@@ -4,6 +4,7 @@ import { AbilityProvider } from '@web/auth/AbilityContext';
 import { AuthProvider } from '@web/auth/AuthContext';
 import { ProtectedRoute } from '@web/auth/ProtectedRoute';
 import { DashboardLayout } from '@web/layouts/DashboardLayout';
+import { ProjectProvider } from '@web/projects/ProjectContext';
 import { DashboardPage } from '@web/pages/DashboardPage';
 import { AmbiguityTrackingPage } from '@web/pages/AmbiguityTrackingPage';
 import { DecisionsNeededPage } from '@web/pages/DecisionsNeededPage';
@@ -23,30 +24,32 @@ export default function App() {
   return (
     <AuthProvider>
       <AbilityProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route element={<ProtectedRoute />}>
-              <Route element={<DashboardLayout />}>
-                <Route path="/" element={<DashboardPage />} />
-                <Route path="/features" element={<FeaturesPage />} />
-                <Route path="/features/new" element={<NewFeaturePage />} />
-                <Route path="/features/:id" element={<FeatureDetailPage />} />
-                <Route path="/board" element={<KanbanBoardPage />} />
-                <Route path="/lifecycle" element={<LifecyclePage />} />
-                <Route path="/graph" element={<DependencyGraphPage />} />
-                <Route path="/decisions" element={<DecisionsNeededPage />} />
-                <Route path="/ambiguity" element={<AmbiguityTrackingPage />} />
-                <Route path="/inventory" element={<TestInventoryPage />} />
-                <Route path="/import" element={<ProjectImportPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
+        <ProjectProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route element={<ProtectedRoute />}>
+                <Route element={<DashboardLayout />}>
+                  <Route path="/" element={<DashboardPage />} />
+                  <Route path="/features" element={<FeaturesPage />} />
+                  <Route path="/features/new" element={<NewFeaturePage />} />
+                  <Route path="/features/:id" element={<FeatureDetailPage />} />
+                  <Route path="/board" element={<KanbanBoardPage />} />
+                  <Route path="/lifecycle" element={<LifecyclePage />} />
+                  <Route path="/graph" element={<DependencyGraphPage />} />
+                  <Route path="/decisions" element={<DecisionsNeededPage />} />
+                  <Route path="/ambiguity" element={<AmbiguityTrackingPage />} />
+                  <Route path="/inventory" element={<TestInventoryPage />} />
+                  <Route path="/import" element={<ProjectImportPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                </Route>
               </Route>
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-        <Toaster position="top-right" richColors closeButton />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+          <Toaster position="top-right" richColors closeButton />
+        </ProjectProvider>
       </AbilityProvider>
     </AuthProvider>
   );

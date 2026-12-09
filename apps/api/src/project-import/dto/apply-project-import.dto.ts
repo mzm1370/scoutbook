@@ -5,9 +5,11 @@ import {
   ArrayMinSize,
   IsArray,
   IsIn,
+  IsInt,
   IsOptional,
   IsString,
   MaxLength,
+  Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
@@ -33,6 +35,12 @@ export class ProjectImportSuggestionDto {
 }
 
 export class ApplyProjectImportDto {
+  @ApiProperty({ example: 1, description: 'Owning Project id (RFC 0043)' })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  projectId!: number;
+
   @ApiProperty({ example: 'https://github.com/owner/repo', maxLength: 300 })
   @IsString()
   @MinLength(3)

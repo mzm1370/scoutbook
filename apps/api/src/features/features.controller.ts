@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -8,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -17,6 +19,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
   ApiBadRequestResponse,
@@ -60,11 +63,26 @@ export class FeaturesController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List all Features' })
+  @ApiOperation({ summary: 'List Features (optionally filter by projectId)' })
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: Number,
+    description: 'Restrict to one Project (RFC 0043)',
+  })
   @ApiOkResponse({ type: FeatureResponseDto, isArray: true })
   @ApiUnauthorizedResponse({ type: ApiFailureEnvelopeDto })
-  findAll(): Promise<Feature[]> {
-    return this.featuresService.findAll();
+  findAll(
+    @Query('projectId') projectIdRaw?: string,
+  ): Promise<Feature[]> {
+    if (projectIdRaw == null || projectIdRaw === '') {
+      return this.featuresService.findAll();
+    }
+    const projectId = Number(projectIdRaw);
+    if (!Number.isFinite(projectId) || projectId < 1) {
+      throw new BadRequestException('projectId must be a positive integer');
+    }
+    return this.featuresService.findAll(projectId);
   }
 
   @Patch(':id')

@@ -37,6 +37,7 @@ import {
 import { PageHeader } from '@web/components/page-header';
 import { featureRelationsApi, featuresApi, notifySuccess } from '@web/lib/api';
 import { startEffectAsync } from '@web/lib/effect-async';
+import { useProject } from '@web/projects/ProjectContext';
 
 const nodeTypes = { feature: FeatureGraphNodeView };
 
@@ -149,6 +150,7 @@ function DependencyGraphCanvas({
 export function DependencyGraphPage() {
   const { token } = useAuth();
   const ability = useAbility();
+  const { activeProjectId } = useProject();
   const canEdit = ability.can('manage', 'FeatureRelation');
   const [features, setFeatures] = useState<Feature[]>([]);
   const [relations, setRelations] = useState<FeatureRelation[]>([]);
@@ -157,21 +159,35 @@ export function DependencyGraphPage() {
   const [toId, setToId] = useState<string>('');
   const [saving, setSaving] = useState(false);
 
-  const reload = useCallback(async (authToken: string) => {
-    const [featureRows, relationRows] = await Promise.all([
-      featuresApi.list(authToken),
-      featureRelationsApi.list(authToken),
-    ]);
-    setFeatures(featureRows);
-    setRelations(relationRows);
-  }, []);
+  const reload = useCallback(
+    async (authToken: string, projectId: number) => {
+      const [featureRows, relationRows] = await Promise.all([
+        featuresApi.list(authToken, projectId),
+        featureRelationsApi.list(authToken),
+      ]);
+      const ids = new Set(featureRows.map((f) => f.id));
+      setFeatures(featureRows);
+      setRelations(
+        relationRows.filter(
+          (r) => ids.has(r.fromFeatureId) && ids.has(r.toFeatureId),
+        ),
+      );
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!token) return;
+    if (activeProjectId == null) {
+      setFeatures([]);
+      setRelations([]);
+      setLoading(false);
+      return;
+    }
     return startEffectAsync(async (ctl) => {
       setLoading(true);
       try {
-        await reload(token);
+        await reload(token, activeProjectId);
       } catch {
         if (!ctl.cancelled) {
           setFeatures([]);
@@ -181,7 +197,7 @@ export function DependencyGraphPage() {
         if (!ctl.cancelled) setLoading(false);
       }
     });
-  }, [token, reload]);
+  }, [token, activeProjectId, reload]);
 
   async function addLink() {
     if (!token || !fromId || !toId) return;
@@ -195,7 +211,7 @@ export function DependencyGraphPage() {
       notifySuccess('BLOCKS link added');
       setFromId('');
       setToId('');
-      await reload(token);
+      if (activeProjectId != null) await reload(token, activeProjectId);
     } catch {
       // toast via interceptor
     } finally {
@@ -204,10 +220,10 @@ export function DependencyGraphPage() {
   }
 
   async function deleteRelation(id: number) {
-    if (!token) return;
+    if (!token || activeProjectId == null) return;
     await featureRelationsApi.remove(token, id);
     notifySuccess('BLOCKS link removed');
-    await reload(token);
+    await reload(token, activeProjectId);
   }
 
   return (

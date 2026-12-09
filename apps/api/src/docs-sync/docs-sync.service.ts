@@ -2,19 +2,24 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
+  OnModuleInit,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { DataSource, In, IsNull, Repository } from 'typeorm';
 import type {
   DocsSyncAuthMode,
   DocsSyncConnection,
   DocsSyncResult,
+  Project as ProjectContract,
 } from '@scoutbook/types';
 import { UpsertDocsSyncConnectionDto } from '@api/docs-sync/dto/upsert-docs-sync-connection.dto.js';
-import { GithubConnection } from '@api/docs-sync/entities/github-connection.entity.js';
+import { CreateProjectDto } from '@api/docs-sync/dto/create-project.dto.js';
+import { UpdateProjectDto } from '@api/docs-sync/dto/update-project.dto.js';
+import { Project } from '@api/docs-sync/entities/project.entity.js';
 import { fetchInstallationAccessToken } from '@api/docs-sync/github/github-app-auth.js';
 import {
   GITHUB_API_CLIENT,
@@ -40,10 +45,12 @@ import { RaciAssignment } from '@api/features/entities/raci-assignment.entity.js
 import { ScoutingEntry } from '@api/features/entities/scouting-entry.entity.js';
 
 @Injectable()
-export class DocsSyncService {
+export class DocsSyncService implements OnModuleInit {
+  private readonly logger = new Logger(DocsSyncService.name);
+
   constructor(
-    @InjectRepository(GithubConnection)
-    private readonly connectionRepo: Repository<GithubConnection>,
+    @InjectRepository(Project)
+    private readonly projectsRepo: Repository<Project>,
     @InjectRepository(Feature)
     private readonly featuresRepo: Repository<Feature>,
     @InjectRepository(ScoutingEntry)
@@ -59,10 +66,182 @@ export class DocsSyncService {
     @Inject(GITHUB_API_CLIENT)
     private readonly github: GithubApiClient,
     private readonly config: ConfigService,
+    private readonly dataSource: DataSource,
   ) {}
 
+  async onModuleInit(): Promise<void> {
+    await this.migrateLegacyConnection();
+    await this.assignOrphanFeatures();
+  }
+
+  async listProjects(): Promise<ProjectContract[]> {
+    const rows = await this.projectsRepo.find({ order: { id: 'ASC' } });
+    return rows.map((row) => this.toProject(row));
+  }
+
+  async getProject(id: number): Promise<ProjectContract> {
+    const row = await this.requireProject(id);
+    return this.toProject(row);
+  }
+
+  async createProject(
+    dto: CreateProjectDto,
+    userId: number,
+  ): Promise<ProjectContract> {
+    const name = dto.name.trim();
+    if (!name) {
+      throw new BadRequestException('name is required');
+    }
+    let repoUrl: string;
+    try {
+      repoUrl = normalizeGithubRepoUrl(dto.repoUrl);
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Invalid repoUrl',
+      );
+    }
+    const key = this.requireEncryptionKey();
+    const authMode: DocsSyncAuthMode = dto.authMode ?? 'PAT';
+    const stub = this.projectsRepo.create({
+      name,
+      repoUrl,
+      authMode,
+      encryptedToken: '',
+      encryptedPrivateKey: null,
+      githubAppId: null,
+      githubInstallationId: null,
+      tokenLastFour: '',
+      updatedByUserId: userId,
+      lastSyncAt: null,
+      lastPrUrl: null,
+    });
+    if (authMode === 'PAT') {
+      return this.applyPatCredentials(stub, dto, userId, repoUrl, key, true);
+    }
+    return this.applyGithubAppCredentials(stub, dto, userId, repoUrl, key, true);
+  }
+
+  async updateProject(
+    id: number,
+    dto: UpdateProjectDto,
+    userId: number,
+  ): Promise<ProjectContract> {
+    const existing = await this.requireProject(id);
+    if (dto.name !== undefined) {
+      const name = dto.name.trim();
+      if (!name) throw new BadRequestException('name cannot be empty');
+      existing.name = name;
+    }
+    let repoUrl = existing.repoUrl;
+    if (dto.repoUrl !== undefined) {
+      try {
+        repoUrl = normalizeGithubRepoUrl(dto.repoUrl);
+      } catch (error) {
+        throw new BadRequestException(
+          error instanceof Error ? error.message : 'Invalid repoUrl',
+        );
+      }
+    }
+    const key = this.requireEncryptionKey();
+    const authMode: DocsSyncAuthMode =
+      dto.authMode ?? existing.authMode ?? 'PAT';
+    const credentialTouch =
+      dto.token !== undefined ||
+      dto.githubAppPrivateKey !== undefined ||
+      dto.githubAppId !== undefined ||
+      dto.githubInstallationId !== undefined ||
+      dto.authMode !== undefined ||
+      dto.repoUrl !== undefined;
+
+    if (!credentialTouch && dto.name !== undefined) {
+      existing.updatedByUserId = userId;
+      const saved = await this.projectsRepo.save(existing);
+      return this.toProject(saved);
+    }
+
+    if (authMode === 'PAT') {
+      return this.applyPatCredentials(
+        existing,
+        dto,
+        userId,
+        repoUrl,
+        key,
+        false,
+      );
+    }
+    return this.applyGithubAppCredentials(
+      existing,
+      dto,
+      userId,
+      repoUrl,
+      key,
+      false,
+    );
+  }
+
+  async deleteProject(id: number): Promise<void> {
+    const row = await this.requireProject(id);
+    const featureCount = await this.featuresRepo.count({
+      where: { projectId: id },
+    });
+    if (featureCount > 0) {
+      throw new BadRequestException(
+        `Cannot delete Project while ${featureCount} Feature(s) remain — move or delete them first`,
+      );
+    }
+    await this.projectsRepo.remove(row);
+  }
+
+  async syncProject(id: number): Promise<DocsSyncResult> {
+    const row = await this.requireProject(id);
+    const key = this.requireEncryptionKey();
+    let token: string;
+    try {
+      token = await this.resolveAccessToken(row, key);
+    } catch (error) {
+      throw new ServiceUnavailableException(
+        error instanceof Error
+          ? `GitHub auth failed: ${error.message}`
+          : 'GitHub auth failed',
+      );
+    }
+    const repo = parseGithubRepoUrl(row.repoUrl);
+    const files = await this.buildMarkdownFiles(id);
+    const branch = `scoutbook/docs-sync-${Math.floor(Date.now() / 1000)}`;
+
+    let result: DocsSyncResult;
+    try {
+      result = await this.github.openDocsPr({
+        token,
+        repo,
+        branch,
+        files,
+        commitMessage: 'chore: sync Scoutbook feature docs',
+        prTitle: `Scoutbook docs sync (${row.name})`,
+        prBody:
+          'Automated PR from Scoutbook. Review generated Feature docs under `docs/features/`.',
+      });
+    } catch (error) {
+      throw new ServiceUnavailableException(
+        error instanceof Error
+          ? `GitHub sync failed: ${error.message}`
+          : 'GitHub sync failed',
+      );
+    }
+
+    row.lastSyncAt = new Date();
+    row.lastPrUrl = result.prUrl;
+    await this.projectsRepo.save(row);
+    return result;
+  }
+
+  async requireProjectEntity(id: number): Promise<Project> {
+    return this.requireProject(id);
+  }
+
+  /** Legacy singleton status — first project or empty (RFC 0043 adapter). */
   async getConnection(): Promise<DocsSyncConnection> {
-    const row = await this.findSingleton();
+    const row = await this.findFirstProject();
     if (!row) {
       return {
         configured: false,
@@ -77,15 +256,57 @@ export class DocsSyncService {
         lastPrUrl: null,
       };
     }
-    return this.toStatus(row);
+    return this.toLegacyStatus(row);
+  }
+
+  /** Legacy upsert — updates first project or creates "Default". */
+  async upsertConnection(
+    dto: UpsertDocsSyncConnectionDto,
+    userId: number,
+  ): Promise<DocsSyncConnection> {
+    const existing = await this.findFirstProject();
+    if (existing) {
+      const updated = await this.updateProject(
+        existing.id,
+        { ...dto, name: existing.name },
+        userId,
+      );
+      return this.projectToLegacy(updated);
+    }
+    const created = await this.createProject(
+      { ...dto, name: 'Default' },
+      userId,
+    );
+    return this.projectToLegacy(created);
+  }
+
+  async deleteConnection(): Promise<void> {
+    const row = await this.findFirstProject();
+    if (!row) {
+      throw new NotFoundException('No GitHub docs sync connection configured');
+    }
+    await this.deleteProject(row.id);
+  }
+
+  async sync(): Promise<DocsSyncResult> {
+    const row = await this.findFirstProject();
+    if (!row) {
+      throw new NotFoundException('No GitHub docs sync connection configured');
+    }
+    return this.syncProject(row.id);
   }
 
   /**
-   * Best-effort token for read APIs (RFC 0042 project import).
-   * Returns null when Docs Sync is not configured or credentials fail.
+   * Best-effort token for read APIs (RFC 0042).
+   * Prefers `projectId` when set; else first configured project.
    */
-  async tryResolveAccessToken(): Promise<string | null> {
-    const row = await this.findSingleton();
+  async tryResolveAccessToken(projectId?: number): Promise<string | null> {
+    let row: Project | null = null;
+    if (projectId != null) {
+      row = await this.projectsRepo.findOneBy({ id: projectId });
+    } else {
+      row = await this.findFirstProject();
+    }
     if (!row) return null;
     try {
       const key = this.requireEncryptionKey();
@@ -95,193 +316,194 @@ export class DocsSyncService {
     }
   }
 
-  async upsertConnection(
-    dto: UpsertDocsSyncConnectionDto,
-    userId: number,
-  ): Promise<DocsSyncConnection> {
-    let repoUrl: string;
+  private async migrateLegacyConnection(): Promise<void> {
     try {
-      repoUrl = normalizeGithubRepoUrl(dto.repoUrl);
+      const hasLegacy = await this.dataSource.query(
+        `SELECT COUNT(*) AS c FROM information_schema.tables
+         WHERE table_schema = DATABASE() AND table_name = 'github_connection'`,
+      );
+      const count = Number(hasLegacy?.[0]?.c ?? 0);
+      if (count === 0) return;
+
+      const existingProjects = await this.projectsRepo.count();
+      if (existingProjects > 0) return;
+
+      const legacyRows: Array<Record<string, unknown>> =
+        await this.dataSource.query(
+          `SELECT * FROM github_connection ORDER BY id ASC`,
+        );
+      for (const legacy of legacyRows) {
+        const created = this.projectsRepo.create({
+          name: 'Default',
+          repoUrl: String(legacy.repoUrl ?? ''),
+          authMode: (legacy.authMode as DocsSyncAuthMode) ?? 'PAT',
+          encryptedToken: String(legacy.encryptedToken ?? ''),
+          encryptedPrivateKey:
+            legacy.encryptedPrivateKey != null
+              ? String(legacy.encryptedPrivateKey)
+              : null,
+          githubAppId:
+            legacy.githubAppId != null ? String(legacy.githubAppId) : null,
+          githubInstallationId:
+            legacy.githubInstallationId != null
+              ? String(legacy.githubInstallationId)
+              : null,
+          tokenLastFour: String(legacy.tokenLastFour ?? ''),
+          updatedByUserId: Number(legacy.updatedByUserId ?? 0),
+          lastSyncAt: legacy.lastSyncAt
+            ? new Date(String(legacy.lastSyncAt))
+            : null,
+          lastPrUrl:
+            legacy.lastPrUrl != null ? String(legacy.lastPrUrl) : null,
+        });
+        await this.projectsRepo.save(created);
+      }
+      this.logger.log(
+        `Migrated ${legacyRows.length} github_connection row(s) to project`,
+      );
     } catch (error) {
-      throw new BadRequestException(
-        error instanceof Error ? error.message : 'Invalid repoUrl',
+      this.logger.warn(
+        `Legacy github_connection migrate skipped: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       );
     }
-
-    const key = this.requireEncryptionKey();
-    const existing = await this.findSingleton();
-    const authMode: DocsSyncAuthMode =
-      dto.authMode ?? existing?.authMode ?? 'PAT';
-
-    if (authMode === 'PAT') {
-      return this.upsertPat(dto, userId, repoUrl, key, existing);
-    }
-    return this.upsertGithubApp(dto, userId, repoUrl, key, existing);
   }
 
-  async deleteConnection(): Promise<void> {
-    const row = await this.findSingleton();
-    if (!row) {
-      throw new NotFoundException('No GitHub docs sync connection configured');
-    }
-    await this.connectionRepo.remove(row);
-  }
+  private async assignOrphanFeatures(): Promise<void> {
+    const orphans = await this.featuresRepo.count({
+      where: { projectId: IsNull() },
+    });
+    if (orphans === 0) return;
 
-  async sync(): Promise<DocsSyncResult> {
-    const row = await this.findSingleton();
-    if (!row) {
-      throw new NotFoundException('No GitHub docs sync connection configured');
-    }
-    const key = this.requireEncryptionKey();
-    let token: string;
-    try {
-      token = await this.resolveAccessToken(row, key);
-    } catch (error) {
-      throw new ServiceUnavailableException(
-        error instanceof Error
-          ? `GitHub auth failed: ${error.message}`
-          : 'GitHub auth failed',
+    let project = await this.findFirstProject();
+    if (!project) {
+      project = await this.projectsRepo.save(
+        this.projectsRepo.create({
+          name: 'Default',
+          repoUrl: 'https://github.com/example/placeholder',
+          authMode: 'PAT',
+          encryptedToken: '',
+          encryptedPrivateKey: null,
+          githubAppId: null,
+          githubInstallationId: null,
+          tokenLastFour: '',
+          updatedByUserId: 0,
+          lastSyncAt: null,
+          lastPrUrl: null,
+        }),
+      );
+      this.logger.warn(
+        'Created placeholder Default project for orphan Features — update credentials in Settings',
       );
     }
-    const repo = parseGithubRepoUrl(row.repoUrl);
-    const files = await this.buildMarkdownFiles();
-    const branch = `scoutbook/docs-sync-${Math.floor(Date.now() / 1000)}`;
-
-    let result: DocsSyncResult;
-    try {
-      result = await this.github.openDocsPr({
-        token,
-        repo,
-        branch,
-        files,
-        commitMessage: 'chore: sync Scoutbook feature docs',
-        prTitle: 'Scoutbook docs sync',
-        prBody:
-          'Automated PR from Scoutbook. Review generated Feature docs under `docs/features/`.',
-      });
-    } catch (error) {
-      throw new ServiceUnavailableException(
-        error instanceof Error
-          ? `GitHub sync failed: ${error.message}`
-          : 'GitHub sync failed',
-      );
-    }
-
-    row.lastSyncAt = new Date();
-    row.lastPrUrl = result.prUrl;
-    await this.connectionRepo.save(row);
-    return result;
+    await this.featuresRepo
+      .createQueryBuilder()
+      .update(Feature)
+      .set({ projectId: project.id })
+      .where('projectId IS NULL')
+      .execute();
+    this.logger.log(
+      `Assigned ${orphans} Feature(s) to Project ${project.id} (${project.name})`,
+    );
   }
 
-  private async upsertPat(
-    dto: UpsertDocsSyncConnectionDto,
+  private async applyPatCredentials(
+    row: Project,
+    dto: {
+      token?: string;
+    },
     userId: number,
     repoUrl: string,
     key: string,
-    existing: GithubConnection | null,
-  ): Promise<DocsSyncConnection> {
+    isCreate: boolean,
+  ): Promise<ProjectContract> {
     const token = dto.token?.trim();
-    if (!existing && !token) {
+    if (isCreate && !token) {
       throw new BadRequestException(
         'token is required when creating a PAT connection',
       );
     }
 
-    if (existing) {
-      existing.repoUrl = repoUrl;
-      existing.authMode = 'PAT';
-      existing.updatedByUserId = userId;
-      existing.encryptedPrivateKey = null;
-      existing.githubAppId = null;
-      existing.githubInstallationId = null;
-      if (token) {
-        existing.encryptedToken = encryptToken(token, key);
-        existing.tokenLastFour = tokenLastFour(token);
-      } else if (!existing.encryptedToken) {
-        throw new BadRequestException(
-          'token is required when switching to PAT without an existing PAT',
-        );
-      }
-      const saved = await this.connectionRepo.save(existing);
-      return this.toStatus(saved);
+    row.repoUrl = repoUrl;
+    row.authMode = 'PAT';
+    row.updatedByUserId = userId;
+    row.encryptedPrivateKey = null;
+    row.githubAppId = null;
+    row.githubInstallationId = null;
+    if (token) {
+      row.encryptedToken = encryptToken(token, key);
+      row.tokenLastFour = tokenLastFour(token);
+    } else if (!row.encryptedToken) {
+      throw new BadRequestException(
+        'token is required when switching to PAT without an existing PAT',
+      );
     }
-
-    const created = this.connectionRepo.create({
-      repoUrl,
-      authMode: 'PAT',
-      encryptedToken: encryptToken(token!, key),
-      encryptedPrivateKey: null,
-      githubAppId: null,
-      githubInstallationId: null,
-      tokenLastFour: tokenLastFour(token!),
-      updatedByUserId: userId,
-      lastSyncAt: null,
-      lastPrUrl: null,
-    });
-    const saved = await this.connectionRepo.save(created);
-    return this.toStatus(saved);
+    const saved = await this.projectsRepo.save(row);
+    return this.toProject(saved);
   }
 
-  private async upsertGithubApp(
-    dto: UpsertDocsSyncConnectionDto,
+  private async applyGithubAppCredentials(
+    row: Project,
+    dto: {
+      githubAppId?: string;
+      githubInstallationId?: string;
+      githubAppPrivateKey?: string;
+    },
     userId: number,
     repoUrl: string,
     key: string,
-    existing: GithubConnection | null,
-  ): Promise<DocsSyncConnection> {
+    isCreate: boolean,
+  ): Promise<ProjectContract> {
     const appId = dto.githubAppId?.trim();
     const installationId = dto.githubInstallationId?.trim();
     const privateKey = dto.githubAppPrivateKey?.trim();
 
-    if (!existing) {
+    if (isCreate) {
       if (!appId || !installationId || !privateKey) {
         throw new BadRequestException(
           'githubAppId, githubInstallationId, and githubAppPrivateKey are required when creating a GitHub App connection',
         );
       }
-      const created = this.connectionRepo.create({
-        repoUrl,
-        authMode: 'GITHUB_APP',
-        encryptedToken: '',
-        encryptedPrivateKey: encryptToken(privateKey, key),
-        githubAppId: appId,
-        githubInstallationId: installationId,
-        tokenLastFour: tokenLastFour(installationId),
-        updatedByUserId: userId,
-        lastSyncAt: null,
-        lastPrUrl: null,
-      });
-      const saved = await this.connectionRepo.save(created);
-      return this.toStatus(saved);
+      row.repoUrl = repoUrl;
+      row.authMode = 'GITHUB_APP';
+      row.encryptedToken = '';
+      row.encryptedPrivateKey = encryptToken(privateKey, key);
+      row.githubAppId = appId;
+      row.githubInstallationId = installationId;
+      row.tokenLastFour = tokenLastFour(installationId);
+      row.updatedByUserId = userId;
+      const saved = await this.projectsRepo.save(row);
+      return this.toProject(saved);
     }
 
-    existing.repoUrl = repoUrl;
-    existing.authMode = 'GITHUB_APP';
-    existing.updatedByUserId = userId;
-    existing.encryptedToken = '';
-    if (appId) existing.githubAppId = appId;
+    row.repoUrl = repoUrl;
+    row.authMode = 'GITHUB_APP';
+    row.updatedByUserId = userId;
+    row.encryptedToken = '';
+    if (appId) row.githubAppId = appId;
     if (installationId) {
-      existing.githubInstallationId = installationId;
-      existing.tokenLastFour = tokenLastFour(installationId);
+      row.githubInstallationId = installationId;
+      row.tokenLastFour = tokenLastFour(installationId);
     }
     if (privateKey) {
-      existing.encryptedPrivateKey = encryptToken(privateKey, key);
+      row.encryptedPrivateKey = encryptToken(privateKey, key);
     }
     if (
-      !existing.githubAppId ||
-      !existing.githubInstallationId ||
-      !existing.encryptedPrivateKey
+      !row.githubAppId ||
+      !row.githubInstallationId ||
+      !row.encryptedPrivateKey
     ) {
       throw new BadRequestException(
         'GitHub App connection requires app id, installation id, and private key',
       );
     }
-    const saved = await this.connectionRepo.save(existing);
-    return this.toStatus(saved);
+    const saved = await this.projectsRepo.save(row);
+    return this.toProject(saved);
   }
 
   private async resolveAccessToken(
-    row: GithubConnection,
+    row: Project,
     key: string,
   ): Promise<string> {
     if (row.authMode === 'GITHUB_APP') {
@@ -305,8 +527,11 @@ export class DocsSyncService {
     return decryptToken(row.encryptedToken, key);
   }
 
-  private async buildMarkdownFiles() {
-    const features = await this.featuresRepo.find({ order: { id: 'ASC' } });
+  private async buildMarkdownFiles(projectId: number) {
+    const features = await this.featuresRepo.find({
+      where: { projectId },
+      order: { id: 'ASC' },
+    });
     const featureIds = features.map((f) => f.id);
     const [scouting, rfcChecks, rfcDocs, raci, relations] = await Promise.all([
       featureIds.length
@@ -324,8 +549,21 @@ export class DocsSyncService {
             order: { sortOrder: 'ASC', id: 'ASC' },
           })
         : Promise.resolve([]),
-      this.relationsRepo.find({ order: { id: 'ASC' } }),
+      featureIds.length
+        ? this.relationsRepo.find({
+            where: [
+              { fromFeatureId: In(featureIds) },
+              { toFeatureId: In(featureIds) },
+            ],
+            order: { id: 'ASC' },
+          })
+        : Promise.resolve([]),
     ]);
+
+    const idSet = new Set(featureIds);
+    const scopedRelations = relations.filter(
+      (rel) => idSet.has(rel.fromFeatureId) && idSet.has(rel.toFeatureId),
+    );
 
     const byFeature = <T extends { featureId: number }>(rows: T[]) => {
       const map = new Map<number, T[]>();
@@ -394,7 +632,7 @@ export class DocsSyncService {
       };
     });
 
-    const edges: RelationEdge[] = relations.map((rel) => ({
+    const edges: RelationEdge[] = scopedRelations.map((rel) => ({
       fromId: rel.fromFeatureId,
       toId: rel.toFeatureId,
       fromTitle: titleById.get(rel.fromFeatureId) ?? `#${rel.fromFeatureId}`,
@@ -404,8 +642,16 @@ export class DocsSyncService {
     return generateDocsMarkdown(bundles, edges);
   }
 
-  private async findSingleton(): Promise<GithubConnection | null> {
-    const rows = await this.connectionRepo.find({
+  private async requireProject(id: number): Promise<Project> {
+    const row = await this.projectsRepo.findOneBy({ id });
+    if (!row) {
+      throw new NotFoundException(`Project ${id} not found`);
+    }
+    return row;
+  }
+
+  private async findFirstProject(): Promise<Project | null> {
+    const rows = await this.projectsRepo.find({
       order: { id: 'ASC' },
       take: 1,
     });
@@ -422,22 +668,55 @@ export class DocsSyncService {
     return key;
   }
 
-  private toStatus(row: GithubConnection): DocsSyncConnection {
+  private toProject(row: Project): ProjectContract {
     const hasToken =
       row.authMode === 'GITHUB_APP'
         ? Boolean(row.encryptedPrivateKey)
         : Boolean(row.encryptedToken);
     return {
-      configured: true,
+      id: row.id,
+      name: row.name,
       repoUrl: row.repoUrl,
       authMode: row.authMode ?? 'PAT',
       hasToken,
       tokenLastFour: row.tokenLastFour || null,
       githubAppId: row.githubAppId,
       githubInstallationId: row.githubInstallationId,
+      createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
       lastSyncAt: row.lastSyncAt ? row.lastSyncAt.toISOString() : null,
       lastPrUrl: row.lastPrUrl,
+    };
+  }
+
+  private toLegacyStatus(row: Project): DocsSyncConnection {
+    const p = this.toProject(row);
+    return {
+      configured: true,
+      repoUrl: p.repoUrl,
+      authMode: p.authMode,
+      hasToken: p.hasToken,
+      tokenLastFour: p.tokenLastFour,
+      githubAppId: p.githubAppId,
+      githubInstallationId: p.githubInstallationId,
+      updatedAt: p.updatedAt,
+      lastSyncAt: p.lastSyncAt,
+      lastPrUrl: p.lastPrUrl,
+    };
+  }
+
+  private projectToLegacy(p: ProjectContract): DocsSyncConnection {
+    return {
+      configured: true,
+      repoUrl: p.repoUrl,
+      authMode: p.authMode,
+      hasToken: p.hasToken,
+      tokenLastFour: p.tokenLastFour,
+      githubAppId: p.githubAppId,
+      githubInstallationId: p.githubInstallationId,
+      updatedAt: p.updatedAt,
+      lastSyncAt: p.lastSyncAt,
+      lastPrUrl: p.lastPrUrl,
     };
   }
 }

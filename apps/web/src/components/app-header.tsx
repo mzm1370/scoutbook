@@ -12,6 +12,7 @@ import {
 import { Separator } from '@scoutbook/ui/components/separator';
 import { SidebarTrigger } from '@scoutbook/ui/components/sidebar';
 import { useAuth } from '@web/auth/AuthContext';
+import { ProjectSwitcher } from '@web/components/project-switcher';
 
 function initials(email: string) {
   const local = email.split('@')[0] ?? email;
@@ -30,6 +31,7 @@ export function AppHeader({ crumb }: { crumb?: string }) {
           {crumb ?? 'Workspace'}
         </p>
       </div>
+      <ProjectSwitcher />
 
       {user ? (
         <DropdownMenu>

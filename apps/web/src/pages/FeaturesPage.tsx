@@ -16,22 +16,29 @@ import { useAuth } from '@web/auth/AuthContext';
 import { PageHeader } from '@web/components/page-header';
 import { RiskBadge, StageBadge, TrackBadge } from '@web/components/feature-badges';
 import { featuresApi } from '@web/lib/api';
+import { useProject } from '@web/projects/ProjectContext';
 
 export function FeaturesPage() {
   const { token } = useAuth();
   const ability = useAbility();
   const canCreate = ability.can('create', 'Feature');
+  const { activeProjectId, activeProject } = useProject();
   const [features, setFeatures] = useState<Feature[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!token) return;
+    if (activeProjectId == null) {
+      setFeatures([]);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
 
     async function load() {
       setLoading(true);
       try {
-        const rows = await featuresApi.list(token!);
+        const rows = await featuresApi.list(token!, activeProjectId!);
         if (!cancelled) setFeatures(rows);
       } catch {
         if (!cancelled) setFeatures([]);
@@ -44,15 +51,19 @@ export function FeaturesPage() {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, activeProjectId]);
 
   return (
     <>
       <PageHeader
         title="Features"
-        description="Short written ideas — problem, risk, stage. Add detail later."
+        description={
+          activeProject
+            ? `Project: ${activeProject.name}. Short written ideas — problem, risk, stage.`
+            : 'Choose or add a project to list Features.'
+        }
         actions={
-          canCreate ? (
+          canCreate && activeProjectId ? (
             <Button asChild>
               <Link to="/features/new">New Feature</Link>
             </Button>

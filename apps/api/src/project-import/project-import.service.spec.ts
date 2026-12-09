@@ -78,6 +78,7 @@ describe('ProjectImportService (RFC 0042)', () => {
 
     const result = await service.apply(
       {
+        projectId: 1,
         repoUrl: 'https://github.com/acme/demo',
         suggestions: [
           {
@@ -90,7 +91,10 @@ describe('ProjectImportService (RFC 0042)', () => {
       { id: 1, email: 'po@x.com', role: 'PO' },
     );
 
-    expect(featuresService.create).toHaveBeenCalled();
+    expect(featuresService.create).toHaveBeenCalledWith(
+      expect.objectContaining({ projectId: 1 }),
+      1,
+    );
     expect(featuresService.advanceStage).toHaveBeenCalledWith(
       10,
       { stage: 'SCOUTING' },

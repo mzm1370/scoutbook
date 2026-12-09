@@ -18,6 +18,7 @@ import { featuresApi, notifySuccess } from '@web/lib/api';
 import { startEffectAsync } from '@web/lib/effect-async';
 import { groupFeaturesByStage } from '@web/lib/kanban';
 import { FEATURE_STAGE_LABELS } from '@web/lib/labels';
+import { useProject } from '@web/projects/ProjectContext';
 
 const DRAG_TYPE = 'application/x-scoutbook-feature-id';
 /** Standard Kanban column / card width */
@@ -88,6 +89,7 @@ function BoardFeatureCard({
 export function KanbanBoardPage() {
   const { token } = useAuth();
   const ability = useAbility();
+  const { activeProjectId } = useProject();
   const [features, setFeatures] = useState<Feature[]>([]);
   const [loading, setLoading] = useState(true);
   const [advancingId, setAdvancingId] = useState<number | null>(null);
@@ -101,10 +103,15 @@ export function KanbanBoardPage() {
 
   useEffect(() => {
     if (!token) return;
+    if (activeProjectId == null) {
+      setFeatures([]);
+      setLoading(false);
+      return;
+    }
     return startEffectAsync(async (ctl) => {
       setLoading(true);
       try {
-        const rows = await featuresApi.list(token);
+        const rows = await featuresApi.list(token, activeProjectId);
         if (!ctl.cancelled) setFeatures(rows);
       } catch {
         if (!ctl.cancelled) setFeatures([]);
@@ -112,7 +119,7 @@ export function KanbanBoardPage() {
         if (!ctl.cancelled) setLoading(false);
       }
     });
-  }, [token]);
+  }, [token, activeProjectId]);
 
   async function advanceFeature(feature: Feature, target: FeatureStage) {
     if (!token) return;

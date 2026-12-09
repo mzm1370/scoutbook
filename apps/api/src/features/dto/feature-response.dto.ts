@@ -9,6 +9,9 @@ export class FeatureResponseDto {
   @ApiProperty({ example: 1 })
   id!: number;
 
+  @ApiProperty({ example: 1, description: 'Owning Project id (RFC 0043)' })
+  projectId!: number;
+
   @ApiProperty({ example: 'GitHub Docs Sync' })
   title!: string;
 

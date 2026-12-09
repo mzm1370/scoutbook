@@ -31,6 +31,7 @@ import { useAuth } from '@web/auth/AuthContext';
 import { PageHeader } from '@web/components/page-header';
 import { featuresApi, notifySuccess } from '@web/lib/api';
 import { PROCESS_TRACK_LABELS, RISK_TIER_LABELS } from '@web/lib/labels';
+import { useProject } from '@web/projects/ProjectContext';
 
 const schema = z.object({
   title: z
@@ -52,6 +53,7 @@ type FormValues = z.infer<typeof schema>;
 export function NewFeaturePage() {
   const { user, token } = useAuth();
   const navigate = useNavigate();
+  const { activeProjectId, activeProject, projects } = useProject();
 
   const {
     register,
@@ -78,10 +80,33 @@ export function NewFeaturePage() {
     return <Navigate to="/features" replace />;
   }
 
+  if (projects.length === 0 || activeProjectId == null) {
+    return (
+      <>
+        <PageHeader
+          title="New Feature"
+          description="Add a project in Settings before creating Features."
+          actions={
+            <Button asChild variant="outline">
+              <Link to="/settings">Go to Settings</Link>
+            </Button>
+          }
+        />
+        <p className="text-sm text-muted-foreground">
+          Features belong to a Project (multi-repo). Create one under Settings →
+          Projects.
+        </p>
+      </>
+    );
+  }
+
   async function onSubmit(values: FormValues) {
-    if (!token) return;
+    if (!token || activeProjectId == null) return;
     try {
-      const created = await featuresApi.create(token, values);
+      const created = await featuresApi.create(token, {
+        ...values,
+        projectId: activeProjectId,
+      });
       notifySuccess('Feature created', created.title);
       navigate(`/features/${created.id}`, { replace: true });
     } catch {
@@ -93,7 +118,7 @@ export function NewFeaturePage() {
     <>
       <PageHeader
         title="New Feature"
-        description="Three short fields. You can add Scouting and RFC later."
+        description={`Project: ${activeProject?.name ?? '—'}. Three short fields — add Scouting and RFC later.`}
         actions={
           <Button asChild variant="outline">
             <Link to="/features">Cancel</Link>

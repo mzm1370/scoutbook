@@ -22,10 +22,13 @@ import type {
   AnalyzeProjectImportRequest,
   ApplyProjectImportRequest,
   ApplyProjectImportResult,
+  CreateProjectRequest,
   DocsSyncConnection,
   DocsSyncResult,
   Feature,
   ImportPreview,
+  Project,
+  UpdateProjectRequest,
   UpsertAiConnectionRequest,
   FeatureBugTriage,
   FeatureImplementationLog,
@@ -47,7 +50,6 @@ import type {
   ScoutingEntry,
   UpdateFeatureBugTriageRequest,
   UpdateScoutingEntryRequest,
-  UpsertDocsSyncConnectionRequest,
   UpsertFeatureImplementationLogRequest,
   UpsertFeatureReleaseLogRequest,
   UpsertFeatureRfcCheckRequest,
@@ -79,8 +81,10 @@ export const authApi = {
 };
 
 export const featuresApi = {
-  list(token: string) {
-    return httpClient.get<Feature[]>('/features', token);
+  list(token: string, projectId?: number) {
+    const query =
+      projectId != null ? `?projectId=${encodeURIComponent(projectId)}` : '';
+    return httpClient.get<Feature[]>(`/features${query}`, token);
   },
 
   get(token: string, id: number) {
@@ -524,6 +528,7 @@ export const featureRelationsApi = {
   },
 };
 
+/** @deprecated Prefer projectsApi (RFC 0043). */
 export const docsSyncApi = {
   getConnection(token: string) {
     return httpClient.get<DocsSyncConnection>(
@@ -532,26 +537,38 @@ export const docsSyncApi = {
     );
   },
 
-  upsertConnection(token: string, payload: UpsertDocsSyncConnectionRequest) {
-    return httpClient.request<DocsSyncConnection>(
-      '/docs-sync/connection',
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      token,
-    );
-  },
-
-  deleteConnection(token: string) {
-    return httpClient.delete<DocsSyncConnection>(
-      '/docs-sync/connection',
-      token,
-    );
-  },
-
   sync(token: string) {
     return httpClient.post<DocsSyncResult>('/docs-sync/sync', {}, token);
+  },
+};
+
+export const projectsApi = {
+  list(token: string) {
+    return httpClient.get<Project[]>('/projects', token);
+  },
+
+  get(token: string, id: number) {
+    return httpClient.get<Project>(`/projects/${id}`, token);
+  },
+
+  create(token: string, payload: CreateProjectRequest) {
+    return httpClient.post<Project>('/projects', payload, token);
+  },
+
+  update(token: string, id: number, payload: UpdateProjectRequest) {
+    return httpClient.patch<Project>(`/projects/${id}`, payload, token);
+  },
+
+  remove(token: string, id: number) {
+    return httpClient.delete<Project[]>(`/projects/${id}`, token);
+  },
+
+  sync(token: string, id: number) {
+    return httpClient.post<DocsSyncResult>(
+      `/projects/${id}/sync`,
+      {},
+      token,
+    );
   },
 };
 

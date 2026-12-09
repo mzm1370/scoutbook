@@ -40,6 +40,11 @@ export class FeatureRelationService {
     if (features.length !== 2) {
       throw new NotFoundException('One or both Features were not found');
     }
+    if (features[0]!.projectId !== features[1]!.projectId) {
+      throw new BadRequestException(
+        'BLOCKS links must stay within the same Project',
+      );
+    }
 
     const existing = await this.relationsRepo.findOneBy({
       fromFeatureId: dto.fromFeatureId,

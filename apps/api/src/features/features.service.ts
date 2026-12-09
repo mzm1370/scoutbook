@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
+import { DocsSyncService } from '@api/docs-sync/docs-sync.service.js';
 import { AdvanceFeatureStageDto } from '@api/features/dto/advance-feature-stage.dto.js';
 import { CreateFeatureDto } from '@api/features/dto/create-feature.dto.js';
 import { UpdateFeatureDto } from '@api/features/dto/update-feature.dto.js';
@@ -64,6 +65,7 @@ export class FeaturesService {
     private readonly reviewChecklistRepo: Repository<FeatureReviewChecklist>,
     @InjectRepository(FeatureStageHistory)
     private readonly stageHistoryRepo: Repository<FeatureStageHistory>,
+    private readonly docsSyncService: DocsSyncService,
   ) {}
 
   async create(
@@ -71,7 +73,9 @@ export class FeaturesService {
     createdByUserId: number,
   ): Promise<FeatureContract> {
     this.assertTrackAllowed(dto.processTrack, dto.riskTier);
+    await this.docsSyncService.requireProjectEntity(dto.projectId);
     const feature = this.featuresRepo.create({
+      projectId: dto.projectId,
       title: dto.title.trim(),
       problem: dto.problem.trim(),
       riskTier: dto.riskTier,
@@ -112,8 +116,9 @@ export class FeaturesService {
     return this.toContract(saved);
   }
 
-  async findAll(): Promise<FeatureContract[]> {
+  async findAll(projectId?: number): Promise<FeatureContract[]> {
     const rows = await this.featuresRepo.find({
+      where: projectId != null ? { projectId } : undefined,
       order: { updatedAt: 'DESC' },
     });
     return rows.map((row) => this.toContract(row));
@@ -438,8 +443,14 @@ export class FeaturesService {
   }
 
   private toContract(feature: Feature): FeatureContract {
+    if (feature.projectId == null) {
+      throw new BadRequestException(
+        `Feature ${feature.id} is missing projectId — run API bootstrap migrate`,
+      );
+    }
     return {
       id: feature.id,
+      projectId: feature.projectId,
       title: feature.title,
       problem: feature.problem,
       riskTier: feature.riskTier,

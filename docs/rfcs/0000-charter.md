@@ -36,14 +36,16 @@ stack-agnostic, since it manages process, not code.
 | Structured entry forms: Idea, Scouting, RFC, RACI, Bug triage | Video/chat — this is a written-record tool |
 | Kanban board (8 stages as columns) | Full PM replacement (no sprints/velocity) |
 | GitHub Docs Sync (API key + repo URL → docs/ folder, via PR) | Direct-to-main pushes (PR only, human review stays in the loop) |
-| RACI matrix rendered visually | Multi-org/enterprise permissions (v1 = one team) |
+| Multi-repo Projects (one Project per target repo; Features scoped) | Multi-org/enterprise (v1 = one team; multi-repo ≠ multi-org) |
+| RACI matrix rendered visually | Full PM replacement already listed above |
 | Dependency graph view | AI auto-implementing code (see below) |
 
 ## GitHub Docs Sync
 
-Given a repo URL + API token, Scoutbook pushes generated docs into that
-repo's `docs/` folder, following the same convention already proven in
-`ticket-manager` (`docs/rfcs/NNNN-*.md`, `docs/features/<name>/scouting.md`).
+Given a **Project** (repo URL + API token per target — RFC 0043), Scoutbook
+pushes generated docs into that repo's `docs/` folder, following the same
+convention already proven in `ticket-manager` (`docs/rfcs/NNNN-*.md`,
+`docs/features/<name>/scouting.md`). Features are scoped to a Project.
 Pushed as a PR by default, not a direct commit — keeps a human in the
 Review stage (Stage 7) even in the automated flow.
 

@@ -8,8 +8,14 @@ describe('FeaturesController (e2e)', () => {
   let app: INestApplication<App>;
   let poToken: string;
   let developerToken: string;
+  let projectId: number;
+
+  const ENCRYPTION_KEY =
+    '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
   beforeAll(async () => {
+    process.env.DOCS_SYNC_ENCRYPTION_KEY = ENCRYPTION_KEY;
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -57,6 +63,18 @@ describe('FeaturesController (e2e)', () => {
       })
       .expect(200);
     developerToken = devLogin.body.data.accessToken as string;
+
+    const projectRes = await request(app.getHttpServer())
+      .post('/projects')
+      .set('Authorization', `Bearer ${poToken}`)
+      .send({
+        name: 'E2E Default',
+        repoUrl: 'https://github.com/acme/e2e',
+        authMode: 'PAT',
+        token: 'ghp_e2e_token_xxxx',
+      })
+      .expect(201);
+    projectId = projectRes.body.data.id as number;
   });
 
   afterAll(async () => {
@@ -143,6 +161,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${developerToken}`)
       .send({
+        projectId,
         title: 'Should fail',
         problem: 'Developers cannot create features',
         riskTier: 'P3',
@@ -156,6 +175,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'GitHub Docs Sync',
         problem: 'Decisions never land in the target repo docs/ folder.',
         riskTier: 'P2',
@@ -211,6 +231,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Scouting feature',
         problem: 'Need written ambiguity rows on the feature.',
         riskTier: 'P2',
@@ -276,6 +297,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Stage pipeline',
         problem: 'Need controlled stage advancement with scouting gate.',
         riskTier: 'P2',
@@ -355,6 +377,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Stage history feature',
         problem: 'Need an audit trail of stage moves',
         riskTier: 'P3',
@@ -413,6 +436,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Test plan feature',
         problem: 'Need unit integration e2e plan before Implementation',
         riskTier: 'P3',
@@ -517,6 +541,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'UX design feature',
         problem: 'Need happy empty loading error captured before RACI',
         riskTier: 'P3',
@@ -593,6 +618,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'RFC check feature',
         problem: 'Need written RFC yes/no decision on the feature.',
         riskTier: 'P3',
@@ -671,6 +697,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'RFC document feature',
         problem: 'Need structured design body when RFC is required',
         riskTier: 'P2',
@@ -763,6 +790,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'RACI Matrix',
         problem: 'Need ownership before build',
         riskTier: 'P3',
@@ -891,6 +919,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Impl Log Feature',
         problem: 'Need written build notes before Testing',
         riskTier: 'P3',
@@ -1023,6 +1052,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Testing Checklist Feature',
         problem: 'Need proof before Review',
         riskTier: 'P3',
@@ -1175,6 +1205,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Review Checklist Feature',
         problem: 'Need DoD before Release',
         riskTier: 'P3',
@@ -1349,6 +1380,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Release capture feature',
         problem: 'Need in-app ship notes and bug classify',
         riskTier: 'P3',
@@ -1432,6 +1464,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Test health feature',
         problem: 'Need failure flaky duration notes after ship',
         riskTier: 'P3',
@@ -1486,6 +1519,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Checklist seed feature',
         problem: 'Need standard scouting prompts without inventing them',
         riskTier: 'P3',
@@ -1524,6 +1558,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Inbox feature',
         problem: 'Need a Decision Required row for inbox',
         riskTier: 'P2',
@@ -1584,6 +1619,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Ambiguity table feature',
         problem: 'Need Ready and Investigating rows for tracking table',
         riskTier: 'P3',
@@ -1649,6 +1685,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Auth hardening',
         problem: 'Need login polish before sync',
         riskTier: 'P2',
@@ -1659,6 +1696,7 @@ describe('FeaturesController (e2e)', () => {
       .post('/features')
       .set('Authorization', `Bearer ${poToken}`)
       .send({
+        projectId,
         title: 'Docs sync',
         problem: 'Blocked until auth is stable',
         riskTier: 'P1',

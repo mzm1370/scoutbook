@@ -84,10 +84,14 @@ Board: `/board` — 8-stage Kanban (RFC 0011).
 - AI scouting assist: `POST /features/:id/ai/suggest-scouting`,
   `POST .../ai/apply-scouting` — drafts then human Apply (RFC 0041)
 - Project import: `POST /project-import/analyze` (auth),
-  `POST /project-import/apply` (**PO**) — GitHub URL → Feature + scouting (RFC 0042)
+  `POST /project-import/apply` (**PO**) — GitHub URL → Feature + scouting (RFC 0042);
+  Apply requires `projectId` (RFC 0043)
+- Projects (multi-repo): `GET|POST /projects`, `GET|PATCH|DELETE /projects/:id`,
+  `POST /projects/:id/sync` (**PO** manage) — Features require `projectId`;
+  list/board/graph filter by active project (RFC 0043)
 - Web routes: `/features`, `/features/new`, `/features/:id`, `/board`, `/decisions`,
-  `/ambiguity`, `/inventory`, `/import`, `/settings` (Docs Sync + AI key)
-- RFCs: `0002`–`0012`, `0018`–`0042`
+  `/ambiguity`, `/inventory`, `/import`, `/settings` (Projects + AI key)
+- RFCs: `0002`–`0012`, `0018`–`0043`
 
 ## Import aliases
 

@@ -16,6 +16,10 @@ export class Feature {
   @PrimaryGeneratedColumn()
   id!: number;
 
+  /** Owning multi-repo Project (RFC 0043). Nullable only during bootstrap migrate. */
+  @Column({ type: 'int', nullable: true })
+  projectId!: number | null;
+
   @Column({ length: 200 })
   title!: string;
 

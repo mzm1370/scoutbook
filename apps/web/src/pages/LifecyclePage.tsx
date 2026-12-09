@@ -16,6 +16,7 @@ import { PageHeader } from '@web/components/page-header';
 import { featuresApi } from '@web/lib/api';
 import { startEffectAsync } from '@web/lib/effect-async';
 import { stageFlowNodes } from '@web/lib/lifecycle';
+import { useProject } from '@web/projects/ProjectContext';
 
 function countByStage(features: Feature[]): Record<FeatureStage, number> {
   const counts = Object.fromEntries(
@@ -29,6 +30,7 @@ function countByStage(features: Feature[]): Record<FeatureStage, number> {
 
 export function LifecyclePage() {
   const { token } = useAuth();
+  const { activeProjectId } = useProject();
   const [features, setFeatures] = useState<Feature[]>([]);
   const [loading, setLoading] = useState(true);
   const nodes = useMemo(() => stageFlowNodes(), []);
@@ -36,10 +38,15 @@ export function LifecyclePage() {
 
   useEffect(() => {
     if (!token) return;
+    if (activeProjectId == null) {
+      setFeatures([]);
+      setLoading(false);
+      return;
+    }
     return startEffectAsync(async (ctl) => {
       setLoading(true);
       try {
-        const rows = await featuresApi.list(token);
+        const rows = await featuresApi.list(token, activeProjectId);
         if (!ctl.cancelled) setFeatures(rows);
       } catch {
         if (!ctl.cancelled) setFeatures([]);
@@ -47,7 +54,7 @@ export function LifecyclePage() {
         if (!ctl.cancelled) setLoading(false);
       }
     });
-  }, [token]);
+  }, [token, activeProjectId]);
 
   return (
     <>

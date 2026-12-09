@@ -68,7 +68,13 @@ export class ProjectImportService {
     const processTrack = dto.processTrack ?? preview.suggestedProcessTrack;
 
     const feature = await this.featuresService.create(
-      { title, problem, riskTier, processTrack },
+      {
+        projectId: dto.projectId,
+        title,
+        problem,
+        riskTier,
+        processTrack,
+      },
       user.id,
     );
 

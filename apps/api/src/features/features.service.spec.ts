@@ -42,11 +42,15 @@ describe('FeaturesService', () => {
     save: vi.fn(),
     find: vi.fn(),
   };
+  const docsSyncService = {
+    requireProjectEntity: vi.fn(),
+  };
 
   let service: FeaturesService;
 
   const baseFeature = {
     id: 1,
+    projectId: 1,
     title: 'Docs Sync',
     problem: 'Decisions never land in docs/',
     riskTier: 'P2' as const,
@@ -61,6 +65,7 @@ describe('FeaturesService', () => {
     vi.clearAllMocks();
     stageHistoryRepo.create.mockImplementation((row) => row);
     stageHistoryRepo.save.mockResolvedValue({});
+    docsSyncService.requireProjectEntity.mockResolvedValue({ id: 1 });
     service = new FeaturesService(
       repo as never,
       scoutingRepo as never,
@@ -73,6 +78,7 @@ describe('FeaturesService', () => {
       testingChecklistRepo as never,
       reviewChecklistRepo as never,
       stageHistoryRepo as never,
+      docsSyncService as never,
     );
   });
 
@@ -82,6 +88,7 @@ describe('FeaturesService', () => {
 
     const result = await service.create(
       {
+        projectId: 1,
         title: '  Docs Sync  ',
         problem: '  Decisions never land in docs/  ',
         riskTier: 'P2',
@@ -91,6 +98,7 @@ describe('FeaturesService', () => {
     );
 
     expect(repo.create).toHaveBeenCalledWith({
+      projectId: 1,
       title: 'Docs Sync',
       problem: 'Decisions never land in docs/',
       riskTier: 'P2',
@@ -305,6 +313,7 @@ describe('FeaturesService', () => {
     await expect(
       service.create(
         {
+          projectId: 1,
           title: 'Auth',
           problem: 'Critical auth change',
           riskTier: 'P1',

@@ -50,7 +50,10 @@ describe('FeatureRelationService', () => {
   });
 
   it('creates a BLOCKS link', async () => {
-    featuresRepo.findBy.mockResolvedValue([{ id: 10 }, { id: 20 }]);
+    featuresRepo.findBy.mockResolvedValue([
+      { id: 10, projectId: 1 },
+      { id: 20, projectId: 1 },
+    ]);
     relationsRepo.findOneBy.mockResolvedValue(null);
     relationsRepo.save.mockResolvedValue(baseRow);
 
@@ -83,8 +86,21 @@ describe('FeatureRelationService', () => {
   });
 
   it('rejects duplicates', async () => {
-    featuresRepo.findBy.mockResolvedValue([{ id: 10 }, { id: 20 }]);
+    featuresRepo.findBy.mockResolvedValue([
+      { id: 10, projectId: 1 },
+      { id: 20, projectId: 1 },
+    ]);
     relationsRepo.findOneBy.mockResolvedValue(baseRow);
+    await expect(
+      service.create({ fromFeatureId: 10, toFeatureId: 20 }, 9),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('rejects cross-project links', async () => {
+    featuresRepo.findBy.mockResolvedValue([
+      { id: 10, projectId: 1 },
+      { id: 20, projectId: 2 },
+    ]);
     await expect(
       service.create({ fromFeatureId: 10, toFeatureId: 20 }, 9),
     ).rejects.toBeInstanceOf(BadRequestException);

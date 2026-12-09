@@ -154,7 +154,13 @@ paths:
         - features
     get:
       operationId: findAll
-      parameters: []
+      parameters:
+        - name: projectId
+          required: false
+          in: query
+          description: Restrict to one Project (RFC 0043)
+          schema:
+            type: number
       responses:
         "200":
           description: ""
@@ -171,7 +177,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
       security: *a3
-      summary: List all Features
+      summary: List Features (optionally filter by projectId)
       tags: *a4
   /features/{id}:
     patch:
@@ -1597,6 +1603,233 @@ paths:
       security: *a29
       summary: Delete a Feature relation (PO/PM only)
       tags: *a30
+  /projects:
+    get:
+      operationId: list
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectResponseDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: &a31
+        - access-token: []
+      summary: List Projects (multi-repo, RFC 0043)
+      tags: &a32
+        - projects
+    post:
+      operationId: create
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponseDto"
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a31
+      summary: Create Project with GitHub credentials (PO)
+      tags: *a32
+  /projects/{id}:
+    get:
+      operationId: get
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponseDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "404":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a31
+      summary: Get Project status (no secrets)
+      tags: *a32
+    patch:
+      operationId: update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProjectDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponseDto"
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "404":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a31
+      summary: Update Project name and/or credentials (PO)
+      tags: *a32
+    delete:
+      operationId: remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectResponseDto"
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "404":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a31
+      summary: Delete Project (PO; blocked if Features remain)
+      tags: *a32
+  /projects/{id}/sync:
+    post:
+      operationId: sync
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocsSyncResultResponseDto"
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "404":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a31
+      summary: Sync this Project’s Feature docs to GitHub via PR (PO)
+      tags: *a32
   /docs-sync/connection:
     get:
       operationId: getConnection
@@ -1614,10 +1847,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a31
+      security: &a33
         - access-token: []
       summary: Get GitHub docs sync connection status
-      tags: &a32
+      tags: &a34
         - docs-sync
     put:
       operationId: upsert
@@ -1653,9 +1886,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a31
+      security: *a33
       summary: Upsert GitHub docs sync connection (PO only)
-      tags: *a32
+      tags: *a34
     delete:
       operationId: remove
       parameters: []
@@ -1684,9 +1917,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a31
+      security: *a33
       summary: Delete GitHub docs sync connection (PO only)
-      tags: *a32
+      tags: *a34
   /docs-sync/sync:
     post:
       operationId: sync
@@ -1722,9 +1955,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a31
+      security: *a33
       summary: Sync Feature docs to GitHub via PR (PO only)
-      tags: *a32
+      tags: *a34
   /ai/connection:
     get:
       operationId: getConnection
@@ -1742,10 +1975,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a33
+      security: &a35
         - access-token: []
       summary: Get own AI API key connection status
-      tags: &a34
+      tags: &a36
         - ai
     put:
       operationId: upsert
@@ -1775,9 +2008,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a33
+      security: *a35
       summary: Upsert own encrypted SpaceXSI (xAI) API key
-      tags: *a34
+      tags: *a36
     delete:
       operationId: remove
       parameters: []
@@ -1800,9 +2033,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a33
+      security: *a35
       summary: Delete own AI API key
-      tags: *a34
+      tags: *a36
   /features/{id}/ai/suggest-scouting:
     post:
       operationId: suggest
@@ -1837,10 +2070,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a35
+      security: &a37
         - access-token: []
       summary: Suggest scouting rows via SpaceXSI (drafts only, no DB write)
-      tags: &a36
+      tags: &a38
         - ai
   /features/{id}/ai/apply-scouting:
     post:
@@ -1882,9 +2115,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a35
+      security: *a37
       summary: Apply selected AI scouting drafts as INVESTIGATING entries
-      tags: *a36
+      tags: *a38
   /project-import/analyze:
     post:
       operationId: analyze
@@ -1910,10 +2143,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a37
+      security: &a39
         - access-token: []
       summary: Analyze a GitHub repo URL into an import preview (no DB write)
-      tags: &a38
+      tags: &a40
         - project-import
   /project-import/apply:
     post:
@@ -1946,9 +2179,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a37
+      security: *a39
       summary: "PO: create Feature + INVESTIGATING scouting from import preview"
-      tags: *a38
+      tags: *a40
   /test-inventory:
     get:
       operationId: list
@@ -1983,10 +2216,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a39
+      security: &a41
         - access-token: []
       summary: List risk-based test inventory rows
-      tags: &a40
+      tags: &a42
         - test-inventory
     post:
       operationId: create
@@ -2022,9 +2255,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a39
+      security: *a41
       summary: Create a test inventory row
-      tags: *a40
+      tags: *a42
   /test-inventory/seed:
     post:
       operationId: seed
@@ -2044,9 +2277,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a39
+      security: *a41
       summary: Seed default inventory rows if the table is empty
-      tags: *a40
+      tags: *a42
   /test-inventory/{id}:
     patch:
       operationId: update
@@ -2093,9 +2326,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a39
+      security: *a41
       summary: Update a test inventory row
-      tags: *a40
+      tags: *a42
     delete:
       operationId: remove
       parameters:
@@ -2125,9 +2358,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a39
+      security: *a41
       summary: Delete a test inventory row
-      tags: *a40
+      tags: *a42
 info:
   title: Scoutbook API
   description: Scoutbook backend — structured decision records for PO/PM/Developer/QA teams. Auth uses
@@ -2297,6 +2530,10 @@ components:
     CreateFeatureDto:
       type: object
       properties:
+        projectId:
+          type: number
+          example: 1
+          description: Owning Project id (RFC 0043)
         title:
           type: string
           example: GitHub Docs Sync
@@ -2321,6 +2558,7 @@ components:
           example: RFC
           description: Light = no written RFC; RFC = Accepted design doc required
       required:
+        - projectId
         - title
         - problem
         - riskTier
@@ -2331,6 +2569,10 @@ components:
         id:
           type: number
           example: 1
+        projectId:
+          type: number
+          example: 1
+          description: Owning Project id (RFC 0043)
         title:
           type: string
           example: GitHub Docs Sync
@@ -2373,6 +2615,7 @@ components:
           example: 2026-09-15T06:00:00.000Z
       required:
         - id
+        - projectId
         - title
         - problem
         - riskTier
@@ -2401,7 +2644,7 @@ components:
       properties:
         stage:
           type: string
-          enum: &a41
+          enum: &a43
             - IDEA
             - SCOUTING
             - RFC
@@ -2425,12 +2668,12 @@ components:
           example: 1
         fromStage:
           type: string
-          enum: *a41
+          enum: *a43
           nullable: true
           example: IDEA
         toStage:
           type: string
-          enum: *a41
+          enum: *a43
           example: SCOUTING
         changedByUserId:
           type: number
@@ -2468,7 +2711,7 @@ components:
           example: PO only
         status:
           type: string
-          enum: &a42
+          enum: &a44
             - READY
             - DECISION_REQUIRED
             - INVESTIGATING
@@ -2530,7 +2773,7 @@ components:
           description: Required when status is READY
         status:
           type: string
-          enum: *a42
+          enum: *a44
           example: INVESTIGATING
       required:
         - question
@@ -2553,7 +2796,7 @@ components:
           maxLength: 300
         status:
           type: string
-          enum: *a42
+          enum: *a44
     DecisionNeededItemResponseDto:
       type: object
       properties:
@@ -2568,7 +2811,7 @@ components:
           example: GitHub Docs Sync
         featureStage:
           type: string
-          enum: *a41
+          enum: *a43
           example: SCOUTING
         riskTier:
           type: string
@@ -2623,7 +2866,7 @@ components:
           example: GitHub Docs Sync
         featureStage:
           type: string
-          enum: *a41
+          enum: *a43
           example: SCOUTING
         riskTier:
           type: string
@@ -2646,7 +2889,7 @@ components:
           example: ""
         status:
           type: string
-          enum: *a42
+          enum: *a44
           example: INVESTIGATING
         updatedAt:
           type: string
@@ -2674,7 +2917,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a43
+          enum: &a45
             - NOT_CHECKED
             - NOT_NEEDED
             - NEEDED
@@ -2722,7 +2965,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a43
+          enum: *a45
           example: NOT_NEEDED
         changesSharedApi:
           type: boolean
@@ -2757,7 +3000,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a44
+          enum: &a46
             - DRAFT
             - ACCEPTED
             - REJECTED
@@ -2804,7 +3047,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a44
+          enum: *a46
           example: DRAFT
         summary:
           type: string
@@ -2834,7 +3077,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a45
+          enum: &a47
             - NOT_STARTED
             - IN_PROGRESS
             - READY
@@ -2890,7 +3133,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a45
+          enum: *a47
           example: IN_PROGRESS
         happyPathCovered:
           type: boolean
@@ -2932,7 +3175,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a46
+          enum: &a48
             - NOT_STARTED
             - IN_PROGRESS
             - READY
@@ -2980,7 +3223,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a46
+          enum: *a48
           example: READY
         unitPlanned:
           type: boolean
@@ -3014,7 +3257,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a47
+          enum: &a49
             - NOT_STARTED
             - WATCHING
             - HEALTHY
@@ -3078,7 +3321,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a47
+          enum: *a49
           example: WATCHING
         failureRateChecked:
           type: boolean
@@ -3131,7 +3374,7 @@ components:
           example: Implement it
         poValue:
           type: string
-          enum: &a48
+          enum: &a50
             - ""
             - R
             - A
@@ -3140,23 +3383,23 @@ components:
           example: I
         pmValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: I
         developerValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: R
         qaValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: I
         designerValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: C
         techLeadValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: C
         sortOrder:
           type: number
@@ -3189,27 +3432,27 @@ components:
           maxLength: 120
         poValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: I
         pmValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: I
         developerValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: R
         qaValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: I
         designerValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: C
         techLeadValue:
           type: string
-          enum: *a48
+          enum: *a50
           example: C
         sortOrder:
           type: number
@@ -3242,7 +3485,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a49
+          enum: &a51
             - NOT_STARTED
             - IN_PROGRESS
             - READY_FOR_TEST
@@ -3281,7 +3524,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a49
+          enum: *a51
           example: IN_PROGRESS
         summary:
           type: string
@@ -3308,7 +3551,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a50
+          enum: &a52
             - NOT_STARTED
             - IN_PROGRESS
             - PASSED
@@ -3355,7 +3598,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a50
+          enum: *a52
           example: IN_PROGRESS
         unitOrIntegrationPassed:
           type: boolean
@@ -3390,7 +3633,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a51
+          enum: &a53
             - NOT_STARTED
             - IN_PROGRESS
             - APPROVED
@@ -3445,7 +3688,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a51
+          enum: *a53
           example: IN_PROGRESS
         acceptanceCriteriaMet:
           type: boolean
@@ -3488,7 +3731,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a52
+          enum: &a54
             - NOT_STARTED
             - SHIPPED
             - OBSERVING
@@ -3528,7 +3771,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a52
+          enum: *a54
           example: SHIPPED
         summary:
           type: string
@@ -3564,14 +3807,14 @@ components:
           example: 1. Open on phone 2. Tap Assign
         bugType:
           type: string
-          enum: &a53
+          enum: &a55
             - REGRESSION
             - SCOUTING_GAP
             - UNSURE
           example: REGRESSION
         riskTier:
           type: string
-          enum: &a54
+          enum: &a56
             - P1
             - P2
             - P3
@@ -3579,7 +3822,7 @@ components:
           example: P2
         status:
           type: string
-          enum: &a55
+          enum: &a57
             - OPEN
             - RESOLVED
             - ESCALATED_TO_PO
@@ -3623,15 +3866,15 @@ components:
           maxLength: 500
         bugType:
           type: string
-          enum: *a53
+          enum: *a55
           example: REGRESSION
         riskTier:
           type: string
-          enum: *a54
+          enum: *a56
           example: P2
         status:
           type: string
-          enum: *a55
+          enum: *a57
           example: OPEN
       required:
         - whatHappened
@@ -3651,13 +3894,13 @@ components:
           maxLength: 500
         bugType:
           type: string
-          enum: *a53
+          enum: *a55
         riskTier:
           type: string
-          enum: *a54
+          enum: *a56
         status:
           type: string
-          enum: *a55
+          enum: *a57
     FeatureRelationResponseDto:
       type: object
       properties:
@@ -3672,7 +3915,7 @@ components:
           example: 2
         type:
           type: string
-          enum: &a56
+          enum: &a58
             - BLOCKS
           example: BLOCKS
         createdByUserId:
@@ -3699,11 +3942,120 @@ components:
           example: 2
         type:
           type: string
-          enum: *a56
+          enum: *a58
           example: BLOCKS
       required:
         - fromFeatureId
         - toFeatureId
+    ProjectResponseDto:
+      type: object
+      properties:
+        id:
+          type: number
+          example: 1
+        name:
+          type: string
+          example: Storefront
+        repoUrl:
+          type: string
+          example: https://github.com/acme/app
+        authMode:
+          type: string
+          enum:
+            - PAT
+            - GITHUB_APP
+        hasToken:
+          type: boolean
+        tokenLastFour:
+          type: object
+          nullable: true
+        githubAppId:
+          type: object
+          nullable: true
+        githubInstallationId:
+          type: object
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        lastSyncAt:
+          type: object
+          nullable: true
+        lastPrUrl:
+          type: object
+          nullable: true
+      required:
+        - id
+        - name
+        - repoUrl
+        - authMode
+        - hasToken
+        - createdAt
+        - updatedAt
+    CreateProjectDto:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Storefront
+          maxLength: 80
+        repoUrl:
+          type: string
+          example: https://github.com/acme/app
+        authMode:
+          type: string
+          enum: &a59
+            - PAT
+            - GITHUB_APP
+          example: PAT
+        token:
+          type: string
+          description: PAT — required in PAT mode
+        githubAppId:
+          type: string
+        githubInstallationId:
+          type: string
+        githubAppPrivateKey:
+          type: string
+      required:
+        - name
+        - repoUrl
+    UpdateProjectDto:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        repoUrl:
+          type: string
+        authMode:
+          type: string
+          enum: *a59
+        token:
+          type: string
+        githubAppId:
+          type: string
+        githubInstallationId:
+          type: string
+        githubAppPrivateKey:
+          type: string
+    DocsSyncResultResponseDto:
+      type: object
+      properties:
+        prUrl:
+          type: string
+          example: https://github.com/acme/app/pull/12
+        branch:
+          type: string
+          example: scoutbook/docs-sync-1710000000
+        filesWritten:
+          type: number
+          example: 8
+      required:
+        - prUrl
+        - branch
+        - filesWritten
     DocsSyncConnectionResponseDto:
       type: object
       properties:
@@ -3716,9 +4068,7 @@ components:
           example: https://github.com/acme/app
         authMode:
           type: string
-          enum: &a57
-            - PAT
-            - GITHUB_APP
+          enum: *a59
           example: PAT
         hasToken:
           type: boolean
@@ -3766,7 +4116,7 @@ components:
           example: https://github.com/acme/app
         authMode:
           type: string
-          enum: *a57
+          enum: *a59
           example: PAT
           description: Defaults to PAT when omitted
         token:
@@ -3786,22 +4136,6 @@ components:
           description: GitHub App private key PEM (App mode) — required on first create; omit to keep
       required:
         - repoUrl
-    DocsSyncResultResponseDto:
-      type: object
-      properties:
-        prUrl:
-          type: string
-          example: https://github.com/acme/app/pull/12
-        branch:
-          type: string
-          example: scoutbook/docs-sync-1710000000
-        filesWritten:
-          type: number
-          example: 8
-      required:
-        - prUrl
-        - branch
-        - filesWritten
     AiConnectionResponseDto:
       type: object
       properties:
@@ -3918,6 +4252,10 @@ components:
     ApplyProjectImportDto:
       type: object
       properties:
+        projectId:
+          type: number
+          example: 1
+          description: Owning Project id (RFC 0043)
         repoUrl:
           type: string
           example: https://github.com/owner/repo
@@ -3945,6 +4283,7 @@ components:
           items:
             $ref: "#/components/schemas/ProjectImportSuggestionDto"
       required:
+        - projectId
         - repoUrl
         - suggestions
     TestInventoryItemResponseDto:
@@ -3961,7 +4300,7 @@ components:
           example: packages/types
         tier:
           type: string
-          enum: &a58
+          enum: &a60
             - P1
             - P2
             - P3
@@ -4004,7 +4343,7 @@ components:
           maxLength: 200
         tier:
           type: string
-          enum: *a58
+          enum: *a60
           example: P1
         why:
           type: string
@@ -4029,7 +4368,7 @@ components:
           maxLength: 200
         tier:
           type: string
-          enum: *a58
+          enum: *a60
         why:
           type: string
           maxLength: 300

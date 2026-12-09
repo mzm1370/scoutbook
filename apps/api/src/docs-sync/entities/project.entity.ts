@@ -1,15 +1,20 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import type { DocsSyncAuthMode } from '@scoutbook/types';
 
+/** Multi-repo Project with per-repo Docs Sync credentials (RFC 0043). */
 @Entity()
-export class GithubConnection {
+export class Project {
   @PrimaryGeneratedColumn()
   id!: number;
+
+  @Column({ length: 80 })
+  name!: string;
 
   @Column({ length: 300 })
   repoUrl!: string;
@@ -39,6 +44,9 @@ export class GithubConnection {
 
   @Column()
   updatedByUserId!: number;
+
+  @CreateDateColumn()
+  createdAt!: Date;
 
   @UpdateDateColumn()
   updatedAt!: Date;

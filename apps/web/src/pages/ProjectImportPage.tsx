@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { FolderGit2, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { ImportPreview } from '@scoutbook/types';
 import { z } from 'zod';
 import { Button } from '@scoutbook/ui/components/button';
@@ -25,6 +25,7 @@ import { useAbility } from '@web/auth/AbilityContext';
 import { useAuth } from '@web/auth/AuthContext';
 import { PageHeader } from '@web/components/page-header';
 import { notifySuccess, projectImportApi } from '@web/lib/api';
+import { useProject } from '@web/projects/ProjectContext';
 
 const schema = z.object({
   repoUrl: z
@@ -40,6 +41,7 @@ export function ProjectImportPage() {
   const { token } = useAuth();
   const ability = useAbility();
   const canApply = ability.can('create', 'Feature');
+  const { activeProjectId, activeProject } = useProject();
   const navigate = useNavigate();
 
   const [preview, setPreview] = useState<ImportPreview | null>(null);
@@ -85,12 +87,13 @@ export function ProjectImportPage() {
   }
 
   async function onApply() {
-    if (!token || !preview || !canApply) return;
+    if (!token || !preview || !canApply || activeProjectId == null) return;
     const suggestions = preview.suggestions.filter((_, i) => selected.has(i));
     if (suggestions.length === 0) return;
     setApplying(true);
     try {
       const result = await projectImportApi.apply(token, {
+        projectId: activeProjectId,
         repoUrl: preview.repoUrl,
         title: preview.suggestedTitle,
         problem: preview.suggestedProblem,
@@ -114,7 +117,18 @@ export function ProjectImportPage() {
     <>
       <PageHeader
         title="Import from GitHub"
-        description="Paste a public repo URL (or private with Docs Sync token). Review heuristic scouting drafts, then PO Apply creates a Feature."
+        description={
+          activeProject
+            ? `Applies into project “${activeProject.name}”. Paste a repo URL, review drafts, then PO Apply.`
+            : 'Select or add a project first, then paste a GitHub URL to bootstrap a Feature.'
+        }
+        actions={
+          activeProjectId == null ? (
+            <Button asChild variant="outline">
+              <Link to="/settings">Go to Settings</Link>
+            </Button>
+          ) : null
+        }
       />
 
       <Card>

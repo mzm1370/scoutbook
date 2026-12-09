@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('critical journey', () => {
-  test('register → create feature → board → advance Idea to Scouting', async ({
+  test('register → project → create feature → board → advance Idea to Scouting', async ({
     page,
   }) => {
     const stamp = Date.now();
@@ -16,6 +16,16 @@ test.describe('critical journey', () => {
     await page.getByRole('option', { name: 'Product Owner' }).click();
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page).toHaveURL(/\/$/);
+
+    await page.goto('/settings');
+    await page.getByRole('button', { name: 'Add project' }).click();
+    await page.getByLabel('Name').fill(`E2E ${stamp}`);
+    await page.getByLabel('Repository').fill('https://github.com/acme/e2e');
+    await page.getByLabel(/Fine-grained PAT/).fill('ghp_e2e_token_xxxx');
+    await page.getByRole('button', { name: 'Create project' }).click();
+    await expect(page.getByText(`E2E ${stamp}`).first()).toBeVisible({
+      timeout: 15_000,
+    });
 
     await page.goto('/features/new');
     await expect(

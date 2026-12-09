@@ -35,6 +35,7 @@ export type AppSubject =
   | 'Bug'
   | 'FeatureRelation'
   | 'DocsSync'
+  | 'Project'
   | 'TestInventory'
   | 'UxDesign'
   | 'TestPlan'
@@ -94,6 +95,7 @@ export function defineAbilitiesFor(role: UserRole): AppAbility {
   if (role === 'PO') {
     can('create', 'Feature');
     can('manage', 'DocsSync');
+    can('manage', 'Project');
   }
 
   return build();
@@ -185,6 +187,7 @@ export function isImmediateNextStage(
 
 export interface Feature {
   id: number;
+  projectId: number;
   title: string;
   problem: string;
   riskTier: RiskTier;
@@ -196,6 +199,7 @@ export interface Feature {
 }
 
 export interface CreateFeatureRequest {
+  projectId: number;
   title: string;
   problem: string;
   riskTier: RiskTier;
@@ -250,7 +254,10 @@ export type DocsSyncAuthMode = 'PAT' | 'GITHUB_APP';
 
 export const DOCS_SYNC_AUTH_MODES: DocsSyncAuthMode[] = ['PAT', 'GITHUB_APP'];
 
-/** Workspace GitHub docs sync connection status. Never includes secrets. */
+/**
+ * @deprecated Prefer `Project` (RFC 0043). Legacy singleton status shape.
+ * `configured: false` when no projects exist.
+ */
 export interface DocsSyncConnection {
   configured: boolean;
   repoUrl: string | null;
@@ -264,6 +271,43 @@ export interface DocsSyncConnection {
   lastPrUrl: string | null;
 }
 
+/** Multi-repo Project (RFC 0043). Never includes secrets. */
+export interface Project {
+  id: number;
+  name: string;
+  repoUrl: string;
+  authMode: DocsSyncAuthMode;
+  hasToken: boolean;
+  tokenLastFour: string | null;
+  githubAppId: string | null;
+  githubInstallationId: string | null;
+  updatedAt: string;
+  createdAt: string;
+  lastSyncAt: string | null;
+  lastPrUrl: string | null;
+}
+
+export interface CreateProjectRequest {
+  name: string;
+  repoUrl: string;
+  authMode?: DocsSyncAuthMode;
+  token?: string;
+  githubAppId?: string;
+  githubInstallationId?: string;
+  githubAppPrivateKey?: string;
+}
+
+export interface UpdateProjectRequest {
+  name?: string;
+  repoUrl?: string;
+  authMode?: DocsSyncAuthMode;
+  token?: string;
+  githubAppId?: string;
+  githubInstallationId?: string;
+  githubAppPrivateKey?: string;
+}
+
+/** @deprecated Prefer CreateProjectRequest / UpdateProjectRequest (RFC 0043). */
 export interface UpsertDocsSyncConnectionRequest {
   repoUrl: string;
   authMode?: DocsSyncAuthMode;
@@ -444,6 +488,7 @@ export interface AnalyzeProjectImportRequest {
 }
 
 export interface ApplyProjectImportRequest {
+  projectId: number;
   repoUrl: string;
   title?: string;
   problem?: string;
