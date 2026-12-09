@@ -35,6 +35,7 @@ describe('defineAbilitiesFor (RFC 0019)', () => {
       expect(ability.can('update', 'RfcCheck')).toBe(true);
       expect(ability.can('accept', 'RfcCheck')).toBe(false);
       expect(ability.can('manage', 'TestInventory')).toBe(false);
+      expect(ability.can('manage', 'AiConnection')).toBe(true);
     }
   });
 

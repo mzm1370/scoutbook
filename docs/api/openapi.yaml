@@ -1725,6 +1725,166 @@ paths:
       security: *a31
       summary: Sync Feature docs to GitHub via PR (PO only)
       tags: *a32
+  /ai/connection:
+    get:
+      operationId: getConnection
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiConnectionResponseDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: &a33
+        - access-token: []
+      summary: Get own AI API key connection status
+      tags: &a34
+        - ai
+    put:
+      operationId: upsert
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertAiConnectionDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiConnectionResponseDto"
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a33
+      summary: Upsert own encrypted SpaceXSI (xAI) API key
+      tags: *a34
+    delete:
+      operationId: remove
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiConnectionResponseDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "404":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a33
+      summary: Delete own AI API key
+      tags: *a34
+  /features/{id}/ai/suggest-scouting:
+    post:
+      operationId: suggest
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSuggestScoutingResultDto"
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "404":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: &a35
+        - access-token: []
+      summary: Suggest scouting rows via SpaceXSI (drafts only, no DB write)
+      tags: &a36
+        - ai
+  /features/{id}/ai/apply-scouting:
+    post:
+      operationId: apply
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiApplyScoutingDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiApplyScoutingResultDto"
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "404":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a35
+      summary: Apply selected AI scouting drafts as INVESTIGATING entries
+      tags: *a36
   /test-inventory:
     get:
       operationId: list
@@ -1759,10 +1919,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a33
+      security: &a37
         - access-token: []
       summary: List risk-based test inventory rows
-      tags: &a34
+      tags: &a38
         - test-inventory
     post:
       operationId: create
@@ -1798,9 +1958,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a33
+      security: *a37
       summary: Create a test inventory row
-      tags: *a34
+      tags: *a38
   /test-inventory/seed:
     post:
       operationId: seed
@@ -1820,9 +1980,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a33
+      security: *a37
       summary: Seed default inventory rows if the table is empty
-      tags: *a34
+      tags: *a38
   /test-inventory/{id}:
     patch:
       operationId: update
@@ -1869,9 +2029,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a33
+      security: *a37
       summary: Update a test inventory row
-      tags: *a34
+      tags: *a38
     delete:
       operationId: remove
       parameters:
@@ -1901,9 +2061,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a33
+      security: *a37
       summary: Delete a test inventory row
-      tags: *a34
+      tags: *a38
 info:
   title: Scoutbook API
   description: Scoutbook backend — structured decision records for PO/PM/Developer/QA teams. Auth uses
@@ -2177,7 +2337,7 @@ components:
       properties:
         stage:
           type: string
-          enum: &a35
+          enum: &a39
             - IDEA
             - SCOUTING
             - RFC
@@ -2201,12 +2361,12 @@ components:
           example: 1
         fromStage:
           type: string
-          enum: *a35
+          enum: *a39
           nullable: true
           example: IDEA
         toStage:
           type: string
-          enum: *a35
+          enum: *a39
           example: SCOUTING
         changedByUserId:
           type: number
@@ -2244,7 +2404,7 @@ components:
           example: PO only
         status:
           type: string
-          enum: &a36
+          enum: &a40
             - READY
             - DECISION_REQUIRED
             - INVESTIGATING
@@ -2306,7 +2466,7 @@ components:
           description: Required when status is READY
         status:
           type: string
-          enum: *a36
+          enum: *a40
           example: INVESTIGATING
       required:
         - question
@@ -2329,7 +2489,7 @@ components:
           maxLength: 300
         status:
           type: string
-          enum: *a36
+          enum: *a40
     DecisionNeededItemResponseDto:
       type: object
       properties:
@@ -2344,7 +2504,7 @@ components:
           example: GitHub Docs Sync
         featureStage:
           type: string
-          enum: *a35
+          enum: *a39
           example: SCOUTING
         riskTier:
           type: string
@@ -2399,7 +2559,7 @@ components:
           example: GitHub Docs Sync
         featureStage:
           type: string
-          enum: *a35
+          enum: *a39
           example: SCOUTING
         riskTier:
           type: string
@@ -2422,7 +2582,7 @@ components:
           example: ""
         status:
           type: string
-          enum: *a36
+          enum: *a40
           example: INVESTIGATING
         updatedAt:
           type: string
@@ -2450,7 +2610,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a37
+          enum: &a41
             - NOT_CHECKED
             - NOT_NEEDED
             - NEEDED
@@ -2498,7 +2658,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a37
+          enum: *a41
           example: NOT_NEEDED
         changesSharedApi:
           type: boolean
@@ -2533,7 +2693,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a38
+          enum: &a42
             - DRAFT
             - ACCEPTED
             - REJECTED
@@ -2580,7 +2740,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a38
+          enum: *a42
           example: DRAFT
         summary:
           type: string
@@ -2610,7 +2770,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a39
+          enum: &a43
             - NOT_STARTED
             - IN_PROGRESS
             - READY
@@ -2666,7 +2826,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a39
+          enum: *a43
           example: IN_PROGRESS
         happyPathCovered:
           type: boolean
@@ -2708,7 +2868,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a40
+          enum: &a44
             - NOT_STARTED
             - IN_PROGRESS
             - READY
@@ -2756,7 +2916,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a40
+          enum: *a44
           example: READY
         unitPlanned:
           type: boolean
@@ -2790,7 +2950,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a41
+          enum: &a45
             - NOT_STARTED
             - WATCHING
             - HEALTHY
@@ -2854,7 +3014,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a41
+          enum: *a45
           example: WATCHING
         failureRateChecked:
           type: boolean
@@ -2907,7 +3067,7 @@ components:
           example: Implement it
         poValue:
           type: string
-          enum: &a42
+          enum: &a46
             - ""
             - R
             - A
@@ -2916,23 +3076,23 @@ components:
           example: I
         pmValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: I
         developerValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: R
         qaValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: I
         designerValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: C
         techLeadValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: C
         sortOrder:
           type: number
@@ -2965,27 +3125,27 @@ components:
           maxLength: 120
         poValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: I
         pmValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: I
         developerValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: R
         qaValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: I
         designerValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: C
         techLeadValue:
           type: string
-          enum: *a42
+          enum: *a46
           example: C
         sortOrder:
           type: number
@@ -3018,7 +3178,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a43
+          enum: &a47
             - NOT_STARTED
             - IN_PROGRESS
             - READY_FOR_TEST
@@ -3057,7 +3217,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a43
+          enum: *a47
           example: IN_PROGRESS
         summary:
           type: string
@@ -3084,7 +3244,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a44
+          enum: &a48
             - NOT_STARTED
             - IN_PROGRESS
             - PASSED
@@ -3131,7 +3291,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a44
+          enum: *a48
           example: IN_PROGRESS
         unitOrIntegrationPassed:
           type: boolean
@@ -3166,7 +3326,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a45
+          enum: &a49
             - NOT_STARTED
             - IN_PROGRESS
             - APPROVED
@@ -3221,7 +3381,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a45
+          enum: *a49
           example: IN_PROGRESS
         acceptanceCriteriaMet:
           type: boolean
@@ -3264,7 +3424,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a46
+          enum: &a50
             - NOT_STARTED
             - SHIPPED
             - OBSERVING
@@ -3304,7 +3464,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a46
+          enum: *a50
           example: SHIPPED
         summary:
           type: string
@@ -3340,14 +3500,14 @@ components:
           example: 1. Open on phone 2. Tap Assign
         bugType:
           type: string
-          enum: &a47
+          enum: &a51
             - REGRESSION
             - SCOUTING_GAP
             - UNSURE
           example: REGRESSION
         riskTier:
           type: string
-          enum: &a48
+          enum: &a52
             - P1
             - P2
             - P3
@@ -3355,7 +3515,7 @@ components:
           example: P2
         status:
           type: string
-          enum: &a49
+          enum: &a53
             - OPEN
             - RESOLVED
             - ESCALATED_TO_PO
@@ -3399,15 +3559,15 @@ components:
           maxLength: 500
         bugType:
           type: string
-          enum: *a47
+          enum: *a51
           example: REGRESSION
         riskTier:
           type: string
-          enum: *a48
+          enum: *a52
           example: P2
         status:
           type: string
-          enum: *a49
+          enum: *a53
           example: OPEN
       required:
         - whatHappened
@@ -3427,13 +3587,13 @@ components:
           maxLength: 500
         bugType:
           type: string
-          enum: *a47
+          enum: *a51
         riskTier:
           type: string
-          enum: *a48
+          enum: *a52
         status:
           type: string
-          enum: *a49
+          enum: *a53
     FeatureRelationResponseDto:
       type: object
       properties:
@@ -3448,7 +3608,7 @@ components:
           example: 2
         type:
           type: string
-          enum: &a50
+          enum: &a54
             - BLOCKS
           example: BLOCKS
         createdByUserId:
@@ -3475,7 +3635,7 @@ components:
           example: 2
         type:
           type: string
-          enum: *a50
+          enum: *a54
           example: BLOCKS
       required:
         - fromFeatureId
@@ -3492,7 +3652,7 @@ components:
           example: https://github.com/acme/app
         authMode:
           type: string
-          enum: &a51
+          enum: &a55
             - PAT
             - GITHUB_APP
           example: PAT
@@ -3542,7 +3702,7 @@ components:
           example: https://github.com/acme/app
         authMode:
           type: string
-          enum: *a51
+          enum: *a55
           example: PAT
           description: Defaults to PAT when omitted
         token:
@@ -3578,6 +3738,93 @@ components:
         - prUrl
         - branch
         - filesWritten
+    AiConnectionResponseDto:
+      type: object
+      properties:
+        configured:
+          type: boolean
+          example: true
+        provider:
+          type: string
+          enum:
+            - XAI
+          example: XAI
+        hasKey:
+          type: boolean
+          example: true
+        apiKeyLastFour:
+          type: object
+          nullable: true
+          example: abcd
+        updatedAt:
+          type: object
+          nullable: true
+          example: 2026-12-07T12:00:00.000Z
+      required:
+        - configured
+        - provider
+        - hasKey
+        - apiKeyLastFour
+        - updatedAt
+    UpsertAiConnectionDto:
+      type: object
+      properties:
+        apiKey:
+          type: string
+          example: xai-...
+          minLength: 8
+          maxLength: 500
+          description: SpaceXSI (xAI) API key — never returned after save
+      required:
+        - apiKey
+    AiScoutingSuggestionDto:
+      type: object
+      properties:
+        question:
+          type: string
+          maxLength: 200
+        currentState:
+          type: string
+          maxLength: 300
+        expected:
+          type: string
+          maxLength: 300
+      required:
+        - question
+        - currentState
+        - expected
+    AiSuggestScoutingResultDto:
+      type: object
+      properties:
+        suggestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiScoutingSuggestionDto"
+      required:
+        - suggestions
+    AiApplyScoutingDto:
+      type: object
+      properties:
+        suggestions:
+          maxItems: 5
+          type: array
+          items:
+            $ref: "#/components/schemas/AiScoutingSuggestionDto"
+      required:
+        - suggestions
+    AiApplyScoutingResultDto:
+      type: object
+      properties:
+        added:
+          type: number
+          example: 2
+        rows:
+          type: array
+          items:
+            type: object
+      required:
+        - added
+        - rows
     TestInventoryItemResponseDto:
       type: object
       properties:
@@ -3592,7 +3839,7 @@ components:
           example: packages/types
         tier:
           type: string
-          enum: &a52
+          enum: &a56
             - P1
             - P2
             - P3
@@ -3635,7 +3882,7 @@ components:
           maxLength: 200
         tier:
           type: string
-          enum: *a52
+          enum: *a56
           example: P1
         why:
           type: string
@@ -3660,7 +3907,7 @@ components:
           maxLength: 200
         tier:
           type: string
-          enum: *a52
+          enum: *a56
         why:
           type: string
           maxLength: 300

@@ -79,9 +79,13 @@ Board: `/board` — 8-stage Kanban (RFC 0011).
 - Decisions Needed: `GET /decisions-needed` (RFC 0012)
 - Ambiguity tracking: `GET /ambiguity-tracking` (optional `status` filter — RFC 0023)
 - Test inventory: `GET|POST|PATCH|DELETE /test-inventory` (RFC 0027)
+- AI connection: `GET|PUT|DELETE /ai/connection` — per-user encrypted SpaceXSI
+  (xAI) key (RFC 0041)
+- AI scouting assist: `POST /features/:id/ai/suggest-scouting`,
+  `POST .../ai/apply-scouting` — drafts then human Apply (RFC 0041)
 - Web routes: `/features`, `/features/new`, `/features/:id`, `/board`, `/decisions`,
-  `/ambiguity`, `/inventory`
-- RFCs: `0002`–`0012`, `0018`–`0040`
+  `/ambiguity`, `/inventory`, `/settings` (Docs Sync + AI key)
+- RFCs: `0002`–`0012`, `0018`–`0041`
 
 ## Import aliases
 
@@ -163,6 +167,7 @@ interceptor/filter. New web features should call `authApi` / `featuresApi`
    Never return `passwordHash`. Login failures use `"Invalid credentials"`.
 4. **Secrets.** Never commit `.env`, tokens, or API keys. Ship `.env.example`
    only. Docs sync supports PAT or GitHub App installation tokens (RFC 0031).
+   AI keys are per-user, encrypted at rest (RFC 0041); never return plaintext.
 5. **Shared types first.** Public API shapes live in `@scoutbook/types`; apps
    import them — do not duplicate interfaces.
 6. **UI consistency.** New web UI uses `@scoutbook/ui` + Tailwind tokens.
@@ -228,7 +233,8 @@ Per-step RACI letter ACL: [RFC 0026](docs/rfcs/0026-raci-letter-acl.md).
 
 ## Environment (API)
 
-`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`, `PORT`
+`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`, `PORT`,
+`DOCS_SYNC_ENCRYPTION_KEY` (also encrypts per-user AI API keys — RFC 0041)
 — see `apps/api/.env.example`.
 
 ## Testing expectations

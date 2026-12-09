@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   DOCS_SYNC_AUTH_MODES,
+  type AiConnection,
   type DocsSyncAuthMode,
   type DocsSyncConnection,
   type UpsertDocsSyncConnectionRequest,
@@ -36,7 +37,7 @@ import { Textarea } from '@scoutbook/ui/components/textarea';
 import { useAbility } from '@web/auth/AbilityContext';
 import { useAuth } from '@web/auth/AuthContext';
 import { PageHeader } from '@web/components/page-header';
-import { docsSyncApi, notifySuccess } from '@web/lib/api';
+import { aiApi, docsSyncApi, notifySuccess } from '@web/lib/api';
 import { startEffectAsync } from '@web/lib/effect-async';
 
 const schema = z
@@ -64,6 +65,16 @@ const schema = z
 
 type FormValues = z.infer<typeof schema>;
 
+const aiKeySchema = z.object({
+  apiKey: z
+    .string()
+    .trim()
+    .min(8, { error: 'API key must be at least 8 characters' })
+    .max(500),
+});
+
+type AiKeyFormValues = z.infer<typeof aiKeySchema>;
+
 const AUTH_MODE_LABELS: Record<DocsSyncAuthMode, string> = {
   PAT: 'Fine-grained PAT',
   GITHUB_APP: 'GitHub App (short-lived token)',
@@ -73,9 +84,11 @@ export function SettingsPage() {
   const { token } = useAuth();
   const ability = useAbility();
   const isPo = ability.can('manage', 'DocsSync');
+  const canManageAi = ability.can('manage', 'AiConnection');
   const [connection, setConnection] = useState<DocsSyncConnection | null>(
     null,
   );
+  const [aiConnection, setAiConnection] = useState<AiConnection | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
 
@@ -101,14 +114,29 @@ export function SettingsPage() {
 
   const authMode = useWatch({ control, name: 'authMode' });
 
+  const {
+    register: registerAi,
+    handleSubmit: handleSubmitAi,
+    reset: resetAi,
+    formState: { errors: aiErrors, isSubmitting: aiSubmitting },
+  } = useForm<AiKeyFormValues>({
+    resolver: zodResolver(aiKeySchema),
+    defaultValues: { apiKey: '' },
+    mode: 'onTouched',
+  });
+
   useEffect(() => {
     if (!token) return;
     return startEffectAsync(async (ctl) => {
       setLoading(true);
       try {
-        const status = await docsSyncApi.getConnection(token);
+        const [status, aiStatus] = await Promise.all([
+          docsSyncApi.getConnection(token),
+          aiApi.getConnection(token),
+        ]);
         if (!ctl.cancelled) {
           setConnection(status);
+          setAiConnection(aiStatus);
           reset({
             repoUrl: status.repoUrl ?? '',
             authMode: status.authMode ?? 'PAT',
@@ -119,12 +147,41 @@ export function SettingsPage() {
           });
         }
       } catch {
-        if (!ctl.cancelled) setConnection(null);
+        if (!ctl.cancelled) {
+          setConnection(null);
+          setAiConnection(null);
+        }
       } finally {
         if (!ctl.cancelled) setLoading(false);
       }
     });
   }, [token, reset]);
+
+  async function onSaveAi(values: AiKeyFormValues) {
+    if (!token || !canManageAi) return;
+    try {
+      const status = await aiApi.upsertConnection(token, {
+        apiKey: values.apiKey,
+      });
+      setAiConnection(status);
+      resetAi({ apiKey: '' });
+      notifySuccess('AI API key saved');
+    } catch {
+      // toast via interceptor
+    }
+  }
+
+  async function onClearAi() {
+    if (!token || !canManageAi) return;
+    try {
+      const status = await aiApi.deleteConnection(token);
+      setAiConnection(status);
+      resetAi({ apiKey: '' });
+      notifySuccess('AI API key removed');
+    } catch {
+      // toast via interceptor
+    }
+  }
 
   async function onSave(values: FormValues) {
     if (!token || !isPo) return;
@@ -244,7 +301,7 @@ export function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        description="Connect a GitHub repo so Feature docs sync as a pull request."
+        description="GitHub Docs Sync and your SpaceXSI (xAI) API key for scouting assist."
       />
 
       {loading ? (
@@ -458,6 +515,87 @@ export function SettingsPage() {
                       onClick={() => void onDisconnect()}
                     >
                       Disconnect
+                    </Button>
+                  ) : null}
+                </div>
+              </form>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!loading ? (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="text-base">AI assistant (Grok)</CardTitle>
+            <CardDescription>
+              Use a key from{' '}
+              <a
+                href="https://console.x.ai"
+                className="underline underline-offset-2"
+                target="_blank"
+                rel="noreferrer"
+              >
+                console.x.ai
+              </a>{' '}
+              (API Keys). Cursor keys always fail. If Suggest says invalid key,
+              click Clear key and paste a fresh console.x.ai key (or set{' '}
+              <code className="text-xs">XAI_API_KEY</code> in{' '}
+              <code className="text-xs">apps/api/.env</code>).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            {aiConnection?.hasKey ? (
+              <p className="text-sm text-muted-foreground">
+                Grok key saved · …{aiConnection.apiKeyLastFour}
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">No Grok key saved yet.</p>
+            )}
+
+            {canManageAi ? (
+              <form
+                className="grid gap-4"
+                onSubmit={handleSubmitAi((values) => void onSaveAi(values))}
+                noValidate
+              >
+                <FieldGroup>
+                  <Field data-invalid={Boolean(aiErrors.apiKey)}>
+                    <FieldLabel htmlFor="aiApiKey">Grok (xAI) API key</FieldLabel>
+                    <Input
+                      id="aiApiKey"
+                      type="password"
+                      className="min-h-11"
+                      placeholder="xai-…"
+                      autoComplete="off"
+                      {...registerAi('apiKey')}
+                    />
+                    <FieldDescription>
+                      console.x.ai: API keys, create, paste only the key here,
+                      then Save (no arrows or extra text)
+                    </FieldDescription>
+                    <FieldError errors={[aiErrors.apiKey]} />
+                  </Field>
+                </FieldGroup>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Button
+                    type="submit"
+                    className="min-h-11"
+                    disabled={aiSubmitting}
+                  >
+                    {aiSubmitting ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : null}
+                    Save AI key
+                  </Button>
+                  {aiConnection?.hasKey ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-11"
+                      onClick={() => void onClearAi()}
+                    >
+                      Clear key
                     </Button>
                   ) : null}
                 </div>

@@ -5,9 +5,11 @@ import { Controller, useForm } from 'react-hook-form';
 import {
   DEFAULT_SCOUTING_CHECKLIST_QUESTIONS,
   SCOUTING_STATUSES,
+  type AiScoutingSuggestion,
   type ScoutingEntry,
   type ScoutingStatus,
 } from '@scoutbook/types';
+import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { Badge } from '@scoutbook/ui/components/badge';
 import { Button } from '@scoutbook/ui/components/button';
@@ -34,7 +36,7 @@ import {
   SelectValue,
 } from '@scoutbook/ui/components/select';
 import { Textarea } from '@scoutbook/ui/components/textarea';
-import { notifySuccess, scoutingApi } from '@web/lib/api';
+import { ApiError, aiApi, notifySuccess, scoutingApi } from '@web/lib/api';
 import { startEffectAsync } from '@web/lib/effect-async';
 import { SCOUTING_STATUS_LABELS } from '@web/lib/labels';
 
@@ -100,6 +102,11 @@ export function FeatureScoutingPanel({
   const [entries, setEntries] = useState<ScoutingEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [seeding, setSeeding] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [drafts, setDrafts] = useState<AiScoutingSuggestion[]>([]);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [needAiKey, setNeedAiKey] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const {
@@ -197,6 +204,59 @@ export function FeatureScoutingPanel({
     }
   }
 
+  async function onSuggestAi() {
+    setSuggesting(true);
+    setNeedAiKey(false);
+    try {
+      const result = await aiApi.suggestScouting(token, featureId);
+      setDrafts(result.suggestions);
+      setSelected(new Set(result.suggestions.map((_, i) => i)));
+      if (result.suggestions.length === 0) {
+        notifySuccess('No new suggestions', 'AI returned an empty list');
+      }
+    } catch (err) {
+      if (
+        err instanceof ApiError &&
+        err.message.toLowerCase().includes('api key')
+      ) {
+        setNeedAiKey(true);
+      }
+    } finally {
+      setSuggesting(false);
+    }
+  }
+
+  function toggleDraft(index: number) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }
+
+  async function onApplyAi() {
+    const suggestions = drafts.filter((_, i) => selected.has(i));
+    if (suggestions.length === 0) return;
+    setApplying(true);
+    try {
+      const result = await aiApi.applyScouting(token, featureId, {
+        suggestions,
+      });
+      notifySuccess(
+        'AI drafts applied',
+        `${result.added} scouting row${result.added === 1 ? '' : 's'} added`,
+      );
+      setDrafts([]);
+      setSelected(new Set());
+      await reload();
+    } catch {
+      // Toast via interceptor
+    } finally {
+      setApplying(false);
+    }
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -211,27 +271,111 @@ export function FeatureScoutingPanel({
                 : null}
             </CardDescription>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11 w-full shrink-0 touch-manipulation sm:w-auto"
-            disabled={loading || seeding || missingTemplateCount === 0}
-            onClick={() => void onSeedChecklist()}
-          >
-            {seeding ? (
-              <>
-                <Loader2 className="animate-spin" aria-hidden />
-                Seeding…
-              </>
-            ) : missingTemplateCount === 0 ? (
-              'Checklist seeded'
-            ) : (
-              `Seed checklist (${missingTemplateCount})`
-            )}
-          </Button>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 w-full shrink-0 touch-manipulation sm:w-auto"
+              disabled={loading || seeding || missingTemplateCount === 0}
+              onClick={() => void onSeedChecklist()}
+            >
+              {seeding ? (
+                <>
+                  <Loader2 className="animate-spin" aria-hidden />
+                  Seeding…
+                </>
+              ) : missingTemplateCount === 0 ? (
+                'Checklist seeded'
+              ) : (
+                `Seed checklist (${missingTemplateCount})`
+              )}
+            </Button>
+            {canWrite ? (
+              <Button
+                type="button"
+                variant="secondary"
+                className="min-h-11 w-full shrink-0 touch-manipulation sm:w-auto"
+                disabled={loading || suggesting}
+                onClick={() => void onSuggestAi()}
+              >
+                {suggesting ? (
+                  <>
+                    <Loader2 className="animate-spin" aria-hidden />
+                    Suggesting…
+                  </>
+                ) : (
+                  'Suggest with AI'
+                )}
+              </Button>
+            ) : null}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="grid gap-6">
+        {needAiKey ? (
+          <p className="text-sm text-muted-foreground">
+            Save a SpaceXSI (xAI) API key in{' '}
+            <Link to="/settings" className="underline underline-offset-2">
+              Settings
+            </Link>{' '}
+            first.
+          </p>
+        ) : null}
+
+        {drafts.length > 0 ? (
+          <div className="grid gap-3 rounded-xl border border-dashed p-3 sm:p-4">
+            <p className="text-sm font-medium">AI drafts (review before apply)</p>
+            <ul className="grid gap-2">
+              {drafts.map((draft, index) => (
+                <li key={`${draft.question}-${index}`}>
+                  <label className="flex cursor-pointer gap-3 rounded-lg border bg-muted/20 p-3 text-sm">
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-4 shrink-0"
+                      checked={selected.has(index)}
+                      onChange={() => toggleDraft(index)}
+                    />
+                    <span className="grid gap-1">
+                      <span className="font-medium">{draft.question}</span>
+                      <span className="text-muted-foreground">
+                        Now: {draft.currentState}
+                      </span>
+                      <span className="text-muted-foreground">
+                        Expected: {draft.expected}
+                      </span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                type="button"
+                className="min-h-11"
+                disabled={applying || selected.size === 0}
+                onClick={() => void onApplyAi()}
+              >
+                {applying ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : null}
+                Apply selected ({selected.size})
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                disabled={applying}
+                onClick={() => {
+                  setDrafts([]);
+                  setSelected(new Set());
+                }}
+              >
+                Dismiss
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
         {loading ? (
           <p className="text-sm text-muted-foreground">Loading scouting…</p>
         ) : null}

@@ -1,22 +1,22 @@
-# Graph Report - scoutbook  (2026-11-03)
+# Graph Report - scoutbook  (2026-12-07)
 
 ## Corpus Check
-- 395 files · ~139,451 words
+- 410 files · ~145,048 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 7, .mdc 2, .css 2)
 
 ## Summary
-- 3251 nodes · 6161 edges · 229 communities (202 shown, 21 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 103 edges (avg confidence: 0.8)
+- 3392 nodes · 6480 edges · 264 communities (234 shown, 23 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 112 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3c656e64`
+- Built from commit: `65f8f7a2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- api.ts
+- index.ts
 - Scoutbook — Agent Policy
 - web/package.json
 - ui/package.json
@@ -28,7 +28,7 @@
 - compilerOptions
 - compilerOptions
 - dependencies
-- test-inventory.controller.ts
+- .update
 - .upsert
 - scripts
 - UpsertFeatureTestingChecklistDto
@@ -41,8 +41,8 @@
 - devDependencies
 - tasks
 - RaciAssignment
-- feature-scouting-panel.tsx
-- feature-bug-triage.service.ts
+- feature-test-plan-panel.tsx
+- .create
 - compilerOptions
 - api/README.md
 - compilerOptions
@@ -81,8 +81,8 @@
 - api-response.ts
 - FeatureUxDesign
 - app-header.tsx
-- scouting.service.ts
-- card.tsx
+- features.service.ts
+- feature-scouting-panel.tsx
 - DocsSyncService
 - button.tsx
 - Feature lifecycle (8 stages)
@@ -128,14 +128,14 @@
 - RFC 0005 — Feature RFC Check Record
 - RFC 0007 — Feature Implementation Log
 - summarize-test-health.mjs
-- RFC 0017 — Process Visuals (Flowchart + RACI Diagram)
+- 0017-process-visuals.md
 - after-compile.sh
-- general-policy.md
+- 0019-casl-permissions.md
 - Detailed design
 - RFC 0002 — Feature Record Core
 - RFC 0010 — Feature Release Log & Bug Triage
 - Detailed design
-- @nestjs/common
+- app.module.ts
 - Detailed design
 - RFC 0008 — Feature Testing Checklist
 - Detailed design
@@ -146,25 +146,25 @@
 - devDependencies
 - RFC 0019 — CASL Role Permissions
 - Feature Implementation Log — Scouting
-- ScoutingEntry
-- index.ts
+- scouting.service.ts
+- feature-ux-design.service.ts
 - RFC 0034 — GitHub Actions CI
 - RFC 0009 — Feature Review Checklist
 - Detailed design
-- docs-sync.service.ts
+- github-api.client.ts
 - FeatureBugTriagePanel
 - RFC 0011 — Feature Kanban Board
 - Detailed design
-- @nestjs/swagger
-- Requirement Ambiguity Tracking — Scouting
+- @nestjs/common
+- .apply
 - Detailed design
 - github-app-auth.ts
 - FeatureRfcDocument
 - ScoutingController
 - Detailed design
 - feature-graph-node.tsx
-- RegisterPage.tsx
-- feature-implementation-log-panel.tsx
+- DependencyGraphPage.tsx
+- field.tsx
 - Test-health telemetry (dogfood)
 - UpsertFeatureReviewChecklistDto
 - Detailed design
@@ -176,102 +176,136 @@
 - TestInventoryPage
 - RFC 0020 — CODEOWNERS Ownership Mapping
 - P1 always-run CI — Scouting
-- suggestedProcessTrack
+- feature-process-track-panel.tsx
 - raci-diagram.tsx
 - RFC 0018 — Risk-Based Test Inventory
 - Detailed design
 - Detailed design
 - CreateScoutingEntryDto
 - Test-health dashboards / telemetry — Scouting
-- FeatureRaciPanel
+- feature-raci-panel.tsx
 - upsert-feature-rfc-document.dto.ts
 - RFC 0037 — Nightly full suite
-- feature-testing-checklist-panel.tsx
+- .upsert
 - feature-ux-design-panel.tsx
 - Risk-based test inventory
 - check-flaky-quarantine.mjs
-- 0000-charter.md
+- Feature Record — Scouting
 - Detailed design
 - generate-docs.ts
 - Scoutbook API — OpenAPI
 - RegisterDto
 - Detailed design
-- Feature process track (Light vs RFC) — Scouting
+- ai.service.ts
 - playwright.config.ts
 - avatar.tsx
-- test-inventory-ui/scouting.md
-- vite-tsconfig-paths
+- app.controller.ts
+- class-validator
 - Feature test plan artifact — Scouting
 - Feature Testing Checklist — Scouting
 - Flaky test quarantine
-- feature-raci.controller.ts
-- defineAbilitiesFor
+- feature-raci.service.ts
+- AbilityContext.tsx
 - Feature UX design artifact — Scouting
 - feature-rfc-check-panel.tsx
 - feature-test-health-panel.tsx
 - feature-review-checklist-panel.tsx
 - msw
+- create-feature-relation.dto.ts
+- RFC 0041 — AI API Key Participation
 - Scoutbook (Claude Code)
-- feature-test-plan-panel.tsx
+- FeatureTestPlanPanel
 - upsert-feature-implementation-log.dto.ts
-- TestPlanStatus
-- upsert-feature-testing-checklist.dto.ts
-- Feature RFC Check — Scouting
-- 0018-risk-based-test-inventory.md
-- GitHub App tokens for Docs Sync — Scouting
+- feature-bug-triage.service.ts
+- feature-test-plan.service.ts
+- feature-testing-checklist.service.ts
+- features.e2e-spec.ts
+- all-exceptions.filter.ts
+- test-inventory.service.ts
+- api-envelope.ts
+- 0031-github-app-docs-sync.md
 - @testing-library/react
 - server.ts
+- AiService
+- AiConnection
+- CreateTestInventoryItemDto
 - Scouting Entries — Scouting
+- jwt-auth.guard.ts
 - SettingsPage
+- feature-test-health.service.ts
+- FeatureBugTriage
 - Feature Review Checklist — Scouting
 - stress-rerun.mjs
+- UpdateTestInventoryItemDto
 - GitHub Actions CI — Scouting
 - GitHub Docs Sync — Scouting
 - RolesGuard
 - LoginDto
 - Affected / graph-filtered PR tests — Scouting
 - Detailed design
-- Per-step RACI letter ACL — Scouting
+- TestInventoryService
+- CreateFeatureBugTriageDto
+- FeatureBugTriage
 - imports
 - scripts
+- TestInventoryItem
+- UpdateFeatureBugTriageDto
+- RfcCheckStatus
+- AI API Key Participation — Scouting
+- Similar Project Import / GitHub Search — Scouting
+- UpsertAiConnectionDto
 - Nightly / weekly full suite — Scouting
-- risk-based-test-inventory/scouting.md
+- Risk-Based Test Inventory — Scouting
 - Turbo test task — Scouting
 - Web Playwright critical journeys — Scouting
 - Web Vitest + RTL (+ MSW) — Scouting
+- TestInventoryController
+- Scoutbook Feature List
+- roles.guard.ts
+- Decisions Needed — Scouting
+- Feature Dependency Graph — Scouting
+- Feature Kanban Board — Scouting
+- Feature RACI Matrix — Scouting
+- Feature Release Log & Bug Triage — Scouting
+- Feature RFC Document — Scouting
+- Feature test health (Release observe) — Scouting
+- Scouting checklist template — Scouting
+- CODEOWNERS — Scouting
+- Flaky quarantine policy + automation — Scouting
+- FeatureImplementationLogPanel
 
 ## God Nodes (most connected - your core abstractions)
-1. `@nestjs/common` - 83 edges
-2. `@nestjs/swagger` - 67 edges
-3. `FeaturesService` - 50 edges
-4. `AuthUser` - 49 edges
-5. `UserRole` - 39 edges
-6. `typeorm` - 37 edges
-7. `CurrentUser` - 37 edges
+1. `@nestjs/common` - 90 edges
+2. `@nestjs/swagger` - 72 edges
+3. `AuthUser` - 58 edges
+4. `FeaturesService` - 52 edges
+5. `CurrentUser` - 44 edges
+6. `typeorm` - 39 edges
+7. `UserRole` - 39 edges
 8. `Button()` - 31 edges
-9. `class-validator` - 26 edges
-10. `Feature` - 25 edges
+9. `class-validator` - 28 edges
+10. `@nestjs/typeorm` - 26 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `RegisterDto` --references--> `UserRole`  [EXTRACTED]
-  apps/api/src/auth/dto/register.dto.ts → packages/types/src/index.ts
 - `JwtPayload` --references--> `UserRole`  [EXTRACTED]
   apps/api/src/auth/guards/jwt-auth.guard.ts → packages/types/src/index.ts
-- `DocsSyncConnectionResponseDto` --references--> `DocsSyncAuthMode`  [EXTRACTED]
-  apps/api/src/docs-sync/dto/docs-sync-response.dto.ts → packages/types/src/index.ts
+- `AiConnection` --references--> `AiProvider`  [EXTRACTED]
+  apps/api/src/ai/entities/ai-connection.entity.ts → packages/types/src/index.ts
+- `AuthUserDto` --references--> `UserRole`  [EXTRACTED]
+  apps/api/src/auth/dto/auth-response.dto.ts → packages/types/src/index.ts
+- `RegisterDto` --references--> `UserRole`  [EXTRACTED]
+  apps/api/src/auth/dto/register.dto.ts → packages/types/src/index.ts
 - `UpsertDocsSyncConnectionDto` --references--> `DocsSyncAuthMode`  [EXTRACTED]
   apps/api/src/docs-sync/dto/upsert-docs-sync-connection.dto.ts → packages/types/src/index.ts
-- `GithubConnection` --references--> `DocsSyncAuthMode`  [EXTRACTED]
-  apps/api/src/docs-sync/entities/github-connection.entity.ts → packages/types/src/index.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (229 total, 21 thin omitted)
+## Communities (264 total, 23 thin omitted)
 
-### Community 0 - "api.ts"
-Cohesion: 0.04
-Nodes (45): AuthContext, AuthContextValue, AuthProvider(), ambiguityTrackingApi, authApi, bugTriageApi, decisionsNeededApi, docsSyncApi (+37 more)
+### Community 0 - "index.ts"
+Cohesion: 0.03
+Nodes (81): AiConnectionResponseDto, ApiProperty, AuthContext, AuthContextValue, AuthProvider(), aiApi, ambiguityTrackingApi, authApi (+73 more)
 
 ### Community 1 - "Scoutbook — Agent Policy"
 Cohesion: 0.10
@@ -290,8 +324,8 @@ Cohesion: 0.06
 Nodes (34): config, nextJsConfig, devDependencies, @babel/core, @babel/eslint-parser, @babel/preset-typescript, eslint, eslint-config-prettier (+26 more)
 
 ### Community 5 - "api/package.json"
-Cohesion: 0.06
-Nodes (33): author, description, @casl/ability, prettier, @scoutbook/types, @types/node, typescript, vitest (+25 more)
+Cohesion: 0.05
+Nodes (34): author, description, @casl/ability, prettier, @scoutbook/types, @types/node, typescript, vitest (+26 more)
 
 ### Community 6 - "/graphify"
 Cohesion: 0.06
@@ -317,9 +351,9 @@ Nodes (23): compilerOptions, allowArbitraryExtensions, allowImportingTsExtension
 Cohesion: 0.09
 Nodes (22): dependencies, bcrypt, @casl/ability, class-transformer, class-validator, mysql2, @nestjs/common, @nestjs/config (+14 more)
 
-### Community 12 - "test-inventory.controller.ts"
-Cohesion: 0.05
-Nodes (56): ApiNoContentResponse, CreateTestInventoryItemDto, ApiProperty, ApiPropertyOptional, IsIn, IsInt, IsOptional, IsString (+48 more)
+### Community 12 - ".update"
+Cohesion: 0.16
+Nodes (18): ApiNoContentResponse, ApiBadRequestResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery (+10 more)
 
 ### Community 13 - ".upsert"
 Cohesion: 0.16
@@ -367,15 +401,15 @@ Nodes (17): dependsOn, inputs, outputs, dependsOn, cache, persistent, dependsOn,
 
 ### Community 24 - "RaciAssignment"
 Cohesion: 0.05
-Nodes (47): RaciAssignmentInputDto, ReplaceFeatureRaciDto, ApiProperty, ApiPropertyOptional, IsIn, IsInt, IsOptional, IsString (+39 more)
+Nodes (47): RaciAssignmentInputDto, ReplaceFeatureRaciDto, ApiProperty, ApiPropertyOptional, ArrayMaxSize, ArrayMinSize, IsArray, IsIn (+39 more)
 
-### Community 25 - "feature-scouting-panel.tsx"
-Cohesion: 0.08
-Nodes (36): defaultValues, FormValues, Props, schema, emptyValues, FeatureReleaseLogPanel(), FormValues, Props (+28 more)
+### Community 25 - "feature-test-plan-panel.tsx"
+Cohesion: 0.07
+Nodes (50): defaultValues, FormValues, Props, schema, emptyValues, FormValues, Props, schema (+42 more)
 
-### Community 26 - "feature-bug-triage.service.ts"
-Cohesion: 0.06
-Nodes (50): CreateFeatureBugTriageDto, ApiProperty, ApiPropertyOptional, IsIn, IsOptional, IsString, MaxLength, MinLength (+42 more)
+### Community 26 - ".create"
+Cohesion: 0.16
+Nodes (16): FeatureBugTriageController, ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags (+8 more)
 
 ### Community 27 - "compilerOptions"
 Cohesion: 0.17
@@ -394,8 +428,8 @@ Cohesion: 0.13
 Nodes (15): scripts, build, deploy, format, lint, openapi:export, start, start:debug (+7 more)
 
 ### Community 31 - "features.module.ts"
-Cohesion: 0.16
-Nodes (11): FeatureTestHealthResponseDto, ApiProperty, RELATION_ENUM, STAGE_ENUM, FeatureRaciAclService, Injectable, TRACK_EDITABLE_STAGES, TEST_HEALTH_STATUSES (+3 more)
+Cohesion: 0.09
+Nodes (20): CaslAbilityFactory, Injectable, DocsSyncConnectionResponseDto, DocsSyncResultResponseDto, ApiProperty, FeatureReleaseLogResponseDto, ApiProperty, RELATION_ENUM (+12 more)
 
 ### Community 32 - "What's inside?"
 Cohesion: 0.20
@@ -478,8 +512,8 @@ Cohesion: 0.50
 Nodes (3): For --cluster-only, For --update (incremental re-extraction), graphify reference: incremental update and cluster-only
 
 ### Community 62 - "api-response.ts"
-Cohesion: 0.07
-Nodes (25): ErrorResponseDto, ApiProperty, ApiPropertyOptional, AllExceptionsFilter, ApiResponse, RequestWithId, ResponseTransformInterceptor, Injectable (+17 more)
+Cohesion: 0.16
+Nodes (8): ApiResponse, RequestWithId, ResponseTransformInterceptor, Injectable, ApiFailureResponse, ApiMeta, ApiSuccessResponse, rxjs
 
 ### Community 63 - "FeatureUxDesign"
 Cohesion: 0.07
@@ -489,21 +523,21 @@ Nodes (32): ApiProperty, ApiPropertyOptional, IsBoolean, IsIn, IsOptional, IsStr
 Cohesion: 0.15
 Nodes (8): AppHeader(), initials(), DropdownMenu(), DropdownMenuContent(), DropdownMenuItem(), DropdownMenuLabel(), DropdownMenuSeparator(), DropdownMenuTrigger()
 
-### Community 65 - "scouting.service.ts"
-Cohesion: 0.06
-Nodes (38): AdvanceFeatureStageDto, ApiProperty, IsIn, AmbiguityTrackingItemResponseDto, ApiProperty, CreateFeatureDto, ApiProperty, IsIn (+30 more)
+### Community 65 - "features.service.ts"
+Cohesion: 0.08
+Nodes (29): AdvanceFeatureStageDto, ApiProperty, IsIn, DecisionNeededItemResponseDto, ApiProperty, FeatureResponseDto, ApiProperty, FeatureStageHistoryResponseDto (+21 more)
 
-### Community 66 - "card.tsx"
-Cohesion: 0.23
-Nodes (12): FeatureStageHistoryPanel(), formatWhen(), Props, Props, stages, countByStage(), LifecyclePage(), Card() (+4 more)
+### Community 66 - "feature-scouting-panel.tsx"
+Cohesion: 0.11
+Nodes (23): defaultValues, FormValues, Props, schema, FeatureStageHistoryPanel(), formatWhen(), Props, Props (+15 more)
 
 ### Community 67 - "DocsSyncService"
 Cohesion: 0.19
-Nodes (9): Get, DocsSyncService, Injectable, GithubConnection, Column, Entity, PrimaryGeneratedColumn, UpdateDateColumn (+1 more)
+Nodes (10): DocsSyncService, Inject, Injectable, InjectRepository, GithubConnection, Column, Entity, PrimaryGeneratedColumn (+2 more)
 
 ### Community 68 - "button.tsx"
-Cohesion: 0.14
-Nodes (12): FeaturesPage(), LoginPage(), Button(), buttonVariants, Skeleton(), Table(), TableBody(), TableCell() (+4 more)
+Cohesion: 0.18
+Nodes (12): FeaturesPage(), Badge(), badgeVariants, Button(), buttonVariants, Skeleton(), Table(), TableBody() (+4 more)
 
 ### Community 69 - "Feature lifecycle (8 stages)"
 Cohesion: 0.15
@@ -530,8 +564,8 @@ Cohesion: 0.06
 Nodes (37): CreateFeatureRelationDto, ApiProperty, ApiPropertyOptional, IsIn, IsInt, IsOptional, Min, Type (+29 more)
 
 ### Community 75 - ".findById"
-Cohesion: 0.44
-Nodes (3): ScoutingService, Injectable, ScoutingEntry
+Cohesion: 0.35
+Nodes (4): ScoutingService, Injectable, RaciLetterAction, ScoutingEntry
 
 ### Community 76 - "dependencies"
 Cohesion: 0.14
@@ -550,12 +584,12 @@ Cohesion: 0.25
 Nodes (8): Core Concept, GitHub Docs Sync, Long-term goal: AI-assisted implementation, MVP Scope, Problem, Scoutbook — Project Charter, Stack, Who it's for
 
 ### Community 80 - ".login"
-Cohesion: 0.05
-Nodes (42): ApiConflictResponse, AppController, ApiOkResponse, ApiOperation, ApiTags, Controller, Get, AuthController (+34 more)
+Cohesion: 0.06
+Nodes (35): ApiConflictResponse, AuthController, ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags (+27 more)
 
 ### Community 81 - "UpsertDocsSyncConnectionDto"
-Cohesion: 0.20
-Nodes (12): ApiProperty, ApiPropertyOptional, IsIn, IsOptional, IsString, MaxLength, MinLength, UpsertDocsSyncConnectionDto (+4 more)
+Cohesion: 0.25
+Nodes (8): ApiProperty, ApiPropertyOptional, IsIn, IsOptional, IsString, MaxLength, MinLength, UpsertDocsSyncConnectionDto
 
 ### Community 82 - "devDependencies"
 Cohesion: 0.29
@@ -595,7 +629,7 @@ Nodes (5): exports, ./components/*, ./globals.css, ./hooks/*, ./lib/*
 
 ### Community 92 - "FeaturesService"
 Cohesion: 0.06
-Nodes (40): CheckPolicies(), Feature, Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn, FeatureStageHistory (+32 more)
+Nodes (39): CreateFeatureDto, ApiProperty, IsIn, IsString, MaxLength, MinLength, FeatureStageHistory, Column (+31 more)
 
 ### Community 93 - "vite.config.ts"
 Cohesion: 0.29
@@ -606,8 +640,8 @@ Cohesion: 0.07
 Nodes (32): ApiProperty, ApiPropertyOptional, IsBoolean, IsIn, IsOptional, IsString, MaxLength, UpsertFeatureReleaseLogDto (+24 more)
 
 ### Community 95 - "DecisionsNeededController"
-Cohesion: 0.20
-Nodes (8): DecisionsNeededController, ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse, Controller, Get
+Cohesion: 0.18
+Nodes (9): DecisionsNeededController, ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse, Controller, Get (+1 more)
 
 ### Community 96 - "Detailed design"
 Cohesion: 0.20
@@ -650,8 +684,8 @@ Cohesion: 0.50
 Nodes (3): Definition of Done, Notes for reviewers, Summary
 
 ### Community 110 - "FeatureScoutingPanel"
-Cohesion: 0.38
-Nodes (5): FeatureScoutingPanel(), cancelEdit(), onSubmit(), reload(), statusBadgeVariant()
+Cohesion: 0.27
+Nodes (6): FeatureScoutingPanel(), cancelEdit(), onApplyAi(), onSubmit(), reload(), statusBadgeVariant()
 
 ### Community 111 - "RFC 0005 — Feature RFC Check Record"
 Cohesion: 0.17
@@ -665,13 +699,13 @@ Nodes (10): Acceptance criteria, Alternatives considered, API (JWT — any authe
 Cohesion: 0.25
 Nodes (6): RFC-0040, outDir, reportPaths, root, rows, summaryPath
 
-### Community 114 - "RFC 0017 — Process Visuals (Flowchart + RACI Diagram)"
-Cohesion: 0.25
-Nodes (8): Acceptance criteria, Detailed design, Motivation, Out of scope, Process flowchart (`/lifecycle`), RFC 0017 — Process Visuals (Flowchart + RACI Diagram), Summary, Visual RACI (Feature detail)
+### Community 114 - "0017-process-visuals.md"
+Cohesion: 0.15
+Nodes (11): Expected after implementation, Process visuals — Scouting, Questions resolved, Acceptance criteria, Detailed design, Motivation, Out of scope, Process flowchart (`/lifecycle`) (+3 more)
 
-### Community 116 - "general-policy.md"
-Cohesion: 0.09
-Nodes (17): API request / response envelope, Failure, Success, Web client, Authentication — Scouting, Current state, Expected after implementation, Questions resolved (+9 more)
+### Community 116 - "0019-casl-permissions.md"
+Cohesion: 0.08
+Nodes (20): API request / response envelope, Failure, Success, Web client, Authentication — Scouting, Current state, Expected after implementation, Questions resolved (+12 more)
 
 ### Community 117 - "Detailed design"
 Cohesion: 0.18
@@ -689,9 +723,9 @@ Nodes (10): Acceptance criteria, Alternatives considered, Bug triage rows (0-N),
 Cohesion: 0.18
 Nodes (11): Acceptance criteria, Config, Dependencies (dev), Detailed design, Journey (smoke), Layout, Motivation, Out of scope (+3 more)
 
-### Community 122 - "@nestjs/common"
-Cohesion: 0.05
-Nodes (33): AppModule, { ObserveModule, ObserveInstrument }, Module, AppService, Injectable, AuthModule, Module, IS_PUBLIC_KEY (+25 more)
+### Community 122 - "app.module.ts"
+Cohesion: 0.17
+Nodes (15): AiModule, Module, { ObserveModule, ObserveInstrument }, AuthModule, Module, DocsSyncModule, Module, FeaturesModule (+7 more)
 
 ### Community 123 - "Detailed design"
 Cohesion: 0.18
@@ -733,13 +767,13 @@ Nodes (12): Acceptance criteria, Alternatives considered, API, Detailed design, 
 Cohesion: 0.50
 Nodes (3): Expected after implementation, Feature Implementation Log — Scouting, Questions resolved
 
-### Community 133 - "ScoutingEntry"
-Cohesion: 0.20
-Nodes (9): InjectRepository, ScoutingEntry, Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn (+1 more)
+### Community 133 - "scouting.service.ts"
+Cohesion: 0.12
+Nodes (20): AmbiguityTrackingItemResponseDto, ApiProperty, ScoutingEntryResponseDto, ApiProperty, SeedScoutingChecklistResponseDto, ApiProperty, ScoutingEntry, Column (+12 more)
 
-### Community 134 - "index.ts"
-Cohesion: 0.06
-Nodes (41): FeatureReleaseLogResponseDto, ApiProperty, FeatureReviewChecklistResponseDto, ApiProperty, FeatureRfcCheckResponseDto, ApiProperty, FeatureUxDesignResponseDto, ApiProperty (+33 more)
+### Community 134 - "feature-ux-design.service.ts"
+Cohesion: 0.33
+Nodes (4): FeatureUxDesignResponseDto, ApiProperty, UX_DESIGN_STATUSES, UxDesignStatus
 
 ### Community 135 - "RFC 0034 — GitHub Actions CI"
 Cohesion: 0.20
@@ -753,9 +787,9 @@ Nodes (10): Acceptance criteria, Alternatives considered, API (JWT — any authe
 Cohesion: 0.17
 Nodes (12): Acceptance criteria, API, CASL, Data model (1:1), Detailed design, Motivation, Out of scope, RFC 0029 — Feature Test Plan Artifact (+4 more)
 
-### Community 138 - "docs-sync.service.ts"
-Cohesion: 0.25
-Nodes (9): GhJson, GITHUB_API_CLIENT, GithubApiClient, GithubCommitFile, GithubRepoRef, GithubSyncResult, normalizeGithubRepoUrl(), parseGithubRepoUrl() (+1 more)
+### Community 138 - "github-api.client.ts"
+Cohesion: 0.26
+Nodes (8): GhJson, GITHUB_API_CLIENT, GithubApiClient, GithubCommitFile, GithubRepoRef, GithubSyncResult, normalizeGithubRepoUrl(), parseGithubRepoUrl()
 
 ### Community 139 - "FeatureBugTriagePanel"
 Cohesion: 0.67
@@ -769,13 +803,13 @@ Nodes (10): Acceptance criteria, Alternatives considered, Data, Detailed design,
 Cohesion: 0.17
 Nodes (12): Acceptance criteria, API, CASL, Data model, Defaults, Detailed design, Motivation, Out of scope (+4 more)
 
-### Community 142 - "@nestjs/swagger"
-Cohesion: 0.21
-Nodes (14): CHECK_POLICIES_KEY, PolicyHandler, CurrentUser, PoliciesGuard, Injectable, ApiFailureEnvelopeDto, DocsSyncConnectionResponseDto, DocsSyncResultResponseDto (+6 more)
+### Community 142 - "@nestjs/common"
+Cohesion: 0.26
+Nodes (12): CHECK_POLICIES_KEY, CheckPolicies(), PolicyHandler, CurrentUser, PoliciesGuard, Injectable, ApiFailureEnvelopeDto, FeatureReviewChecklistResponseDto (+4 more)
 
-### Community 143 - "Requirement Ambiguity Tracking — Scouting"
-Cohesion: 0.50
-Nodes (3): Expected after implementation, Questions resolved, Requirement Ambiguity Tracking — Scouting
+### Community 143 - ".apply"
+Cohesion: 0.13
+Nodes (18): AiFeatureController, ApiBadRequestResponse, ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse (+10 more)
 
 ### Community 144 - "Detailed design"
 Cohesion: 0.17
@@ -801,13 +835,13 @@ Nodes (12): Acceptance criteria, Alternatives considered, API (JWT), Data model,
 Cohesion: 0.40
 Nodes (3): FeatureGraphNode, FeatureGraphNodeData, @xyflow/react
 
-### Community 150 - "RegisterPage.tsx"
-Cohesion: 0.09
-Nodes (22): EDITABLE, Props, DraftRow, Props, ROLE_COLS, DependencyGraphCanvas(), DependencyGraphPage(), layoutNodes() (+14 more)
+### Community 150 - "DependencyGraphPage.tsx"
+Cohesion: 0.28
+Nodes (5): DependencyGraphCanvas(), DependencyGraphPage(), layoutNodes(), nodeTypes, toEdges()
 
-### Community 151 - "feature-implementation-log-panel.tsx"
-Cohesion: 0.10
-Nodes (15): emptyValues, FeatureImplementationLogPanel(), FormValues, Props, schema, Alert(), alertVariants, Badge() (+7 more)
+### Community 151 - "field.tsx"
+Cohesion: 0.14
+Nodes (7): Alert(), alertVariants, Label(), Separator(), class-variance-authority, cn, radix-ui
 
 ### Community 152 - "Test-health telemetry (dogfood)"
 Cohesion: 0.40
@@ -830,8 +864,8 @@ Cohesion: 0.50
 Nodes (3): Expected after implementation, Feature Stage Transitions — Scouting, Questions resolved
 
 ### Community 157 - "0004-feature-stage-transitions.md"
-Cohesion: 0.14
-Nodes (9): Expected after implementation, Feature RACI Matrix — Scouting, Questions resolved, Expected after implementation, Feature Release Log & Bug Triage — Scouting, Questions resolved, Expected after implementation, Feature RFC Document — Scouting (+1 more)
+Cohesion: 0.15
+Nodes (6): Expected after implementation, Feature process track (Light vs RFC) — Scouting, Questions resolved, Expected after implementation, Feature RFC Check — Scouting, Questions resolved
 
 ### Community 158 - "Flaky / stress re-runner — Scouting"
 Cohesion: 0.50
@@ -853,9 +887,9 @@ Nodes (9): Acceptance criteria, Detailed design, File, Mapping (v1), Motivation,
 Cohesion: 0.50
 Nodes (3): Expected after implementation, P1 always-run CI — Scouting, Questions resolved
 
-### Community 163 - "suggestedProcessTrack"
-Cohesion: 0.40
-Nodes (4): FeatureProcessTrackPanel(), onRiskChange(), NewFeaturePage(), suggestedProcessTrack()
+### Community 163 - "feature-process-track-panel.tsx"
+Cohesion: 0.22
+Nodes (8): EDITABLE, FeatureProcessTrackPanel(), onRiskChange(), Props, NewFeaturePage(), FEATURE_PROCESS_TRACKS, RISK_TIERS, suggestedProcessTrack()
 
 ### Community 164 - "raci-diagram.tsx"
 Cohesion: 0.40
@@ -881,9 +915,9 @@ Nodes (8): CreateScoutingEntryDto, ApiProperty, ApiPropertyOptional, IsIn, IsOpt
 Cohesion: 0.50
 Nodes (3): Expected after implementation, Questions resolved, Test-health dashboards / telemetry — Scouting
 
-### Community 170 - "FeatureRaciPanel"
-Cohesion: 0.36
-Nodes (5): FeatureRaciPanel(), save(), seed(), letterLabel(), toDraft()
+### Community 170 - "feature-raci-panel.tsx"
+Cohesion: 0.21
+Nodes (9): DraftRow, FeatureRaciPanel(), save(), seed(), letterLabel(), Props, ROLE_COLS, toDraft() (+1 more)
 
 ### Community 171 - "upsert-feature-rfc-document.dto.ts"
 Cohesion: 0.47
@@ -893,9 +927,9 @@ Nodes (4): FeatureRfcDocumentResponseDto, ApiProperty, RFC_DOCUMENT_STATUSES, Rf
 Cohesion: 0.20
 Nodes (10): Acceptance criteria, Alternatives considered, Detailed design, Explicitly not included, Job, Motivation, Relationship to push-on-main CI, RFC 0037 — Nightly full suite (+2 more)
 
-### Community 173 - "feature-testing-checklist-panel.tsx"
-Cohesion: 0.29
-Nodes (5): emptyValues, FeatureTestingChecklistPanel(), FormValues, Props, schema
+### Community 173 - ".upsert"
+Cohesion: 0.15
+Nodes (15): AiController, ApiBadRequestResponse, ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse (+7 more)
 
 ### Community 174 - "feature-ux-design-panel.tsx"
 Cohesion: 0.29
@@ -909,9 +943,9 @@ Nodes (6): Change log, How to use (with GHA — RFC 0034), Inventory (Scoutbook 
 Cohesion: 0.33
 Nodes (6): RFC-0038, errors, files, root, roots, walk()
 
-### Community 177 - "0000-charter.md"
-Cohesion: 0.07
-Nodes (19): Decisions Needed — Scouting, Expected after implementation, Questions resolved, Expected after implementation, Feature Dependency Graph — Scouting, Questions resolved, Expected after implementation, Feature Kanban Board — Scouting (+11 more)
+### Community 177 - "Feature Record — Scouting"
+Cohesion: 0.40
+Nodes (4): Current state, Expected after implementation, Feature Record — Scouting, Questions resolved
 
 ### Community 178 - "Detailed design"
 Cohesion: 0.17
@@ -933,17 +967,21 @@ Nodes (5): RegisterDto, IsEmail, IsIn, IsNotEmpty, MinLength
 Cohesion: 0.17
 Nodes (12): Acceptance criteria, API, CASL, Data model (1:1), Detailed design, Motivation, Out of scope, RFC 0030 — Feature Test Health (Release Observe) (+4 more)
 
-### Community 183 - "Feature process track (Light vs RFC) — Scouting"
-Cohesion: 0.50
-Nodes (3): Expected after implementation, Feature process track (Light vs RFC) — Scouting, Questions resolved
+### Community 183 - "ai.service.ts"
+Cohesion: 0.30
+Nodes (10): extractJson(), fetchXaiChatClient, parseScoutingSuggestions(), XAI_CHAT_CLIENT, XaiChatClient, decryptToken(), encryptToken(), parseEncryptionKey() (+2 more)
 
 ### Community 184 - "playwright.config.ts"
 Cohesion: 0.40
 Nodes (3): monorepoRoot, root, @playwright/test
 
-### Community 186 - "test-inventory-ui/scouting.md"
-Cohesion: 0.50
-Nodes (3): Expected after implementation, In-app test inventory UI — Scouting, Questions resolved
+### Community 186 - "app.controller.ts"
+Cohesion: 0.22
+Nodes (9): AppController, ApiOkResponse, ApiOperation, ApiTags, Controller, Get, AppService, Injectable (+1 more)
+
+### Community 187 - "class-validator"
+Cohesion: 0.19
+Nodes (10): AuthUserDto, HealthResponseDto, LoginResponseDto, ApiProperty, ErrorResponseDto, ApiProperty, ApiPropertyOptional, ApiErrorCode (+2 more)
 
 ### Community 188 - "Feature test plan artifact — Scouting"
 Cohesion: 0.50
@@ -957,13 +995,13 @@ Nodes (3): Expected after implementation, Feature Testing Checklist — Scouting
 Cohesion: 0.29
 Nodes (7): Flaky test quarantine, Forbidden, Local / CI, Procedure, Product note, Stress re-run (before unskip), When this applies
 
-### Community 191 - "feature-raci.controller.ts"
-Cohesion: 0.18
-Nodes (10): FeatureRelationResponseDto, ApiProperty, RaciAssignmentResponseDto, ApiProperty, DEFAULT_RACI_STEPS, FEATURE_RELATION_TYPES, FeatureRelationType, RACI_VALUES (+2 more)
+### Community 191 - "feature-raci.service.ts"
+Cohesion: 0.33
+Nodes (5): RaciAssignmentResponseDto, ApiProperty, DEFAULT_RACI_STEPS, RACI_VALUES, RaciValue
 
-### Community 192 - "defineAbilitiesFor"
-Cohesion: 0.16
-Nodes (9): CaslAbilityFactory, Injectable, AbilityContext, AbilityProvider(), emptyAbility(), AppAbility, AppAction, AppSubject (+1 more)
+### Community 192 - "AbilityContext.tsx"
+Cohesion: 0.33
+Nodes (5): AbilityContext, AbilityProvider(), emptyAbility(), AppAction, AppSubject
 
 ### Community 193 - "Feature UX design artifact — Scouting"
 Cohesion: 0.50
@@ -981,41 +1019,81 @@ Nodes (7): emptyValues, FeatureTestHealthPanel(), onSubmit(), FormValues, parseO
 Cohesion: 0.29
 Nodes (5): emptyValues, FeatureReviewChecklistPanel(), FormValues, Props, schema
 
+### Community 198 - "create-feature-relation.dto.ts"
+Cohesion: 0.17
+Nodes (12): AiApplyScoutingResultDto, AiScoutingSuggestionDto, AiSuggestScoutingResultDto, ApiProperty, IsString, MaxLength, MinLength, FeatureRelationResponseDto (+4 more)
+
+### Community 199 - "RFC 0041 — AI API Key Participation"
+Cohesion: 0.13
+Nodes (15): Acceptance criteria, Alternatives considered, API (JWT), CASL, Data model, Detailed design, Drawbacks, Effect on dependency graph and tests (+7 more)
+
 ### Community 200 - "Scoutbook (Claude Code)"
 Cohesion: 0.50
 Nodes (3): Claude-specific, graphify, Scoutbook (Claude Code)
-
-### Community 201 - "feature-test-plan-panel.tsx"
-Cohesion: 0.29
-Nodes (5): emptyValues, FeatureTestPlanPanel(), FormValues, Props, schema
 
 ### Community 202 - "upsert-feature-implementation-log.dto.ts"
 Cohesion: 0.47
 Nodes (4): FeatureImplementationLogResponseDto, ApiProperty, IMPLEMENTATION_LOG_STATUSES, ImplementationLogStatus
 
-### Community 204 - "TestPlanStatus"
-Cohesion: 0.47
+### Community 203 - "feature-bug-triage.service.ts"
+Cohesion: 0.41
+Nodes (8): FeatureBugTriageResponseDto, ApiProperty, BUG_TRIAGE_RISKS, BUG_TRIAGE_STATUSES, BUG_TRIAGE_TYPES, BugTriageRisk, BugTriageStatus, BugTriageType
+
+### Community 204 - "feature-test-plan.service.ts"
+Cohesion: 0.33
 Nodes (4): FeatureTestPlanResponseDto, ApiProperty, TEST_PLAN_STATUSES, TestPlanStatus
 
-### Community 205 - "upsert-feature-testing-checklist.dto.ts"
-Cohesion: 0.47
+### Community 205 - "feature-testing-checklist.service.ts"
+Cohesion: 0.33
 Nodes (4): FeatureTestingChecklistResponseDto, ApiProperty, TESTING_CHECKLIST_STATUSES, TestingChecklistStatus
 
-### Community 206 - "Feature RFC Check — Scouting"
-Cohesion: 0.50
-Nodes (3): Expected after implementation, Feature RFC Check — Scouting, Questions resolved
+### Community 206 - "features.e2e-spec.ts"
+Cohesion: 0.22
+Nodes (4): AppModule, Module, @nestjs/testing, supertest
 
-### Community 207 - "0018-risk-based-test-inventory.md"
-Cohesion: 0.20
-Nodes (6): Expected after implementation, Feature test health (Release observe) — Scouting, Questions resolved, Expected after implementation, Flaky quarantine policy + automation — Scouting, Questions resolved
+### Community 208 - "all-exceptions.filter.ts"
+Cohesion: 0.24
+Nodes (5): AllExceptionsFilter, RequestContextMiddleware, RequestWithId, Injectable, Catch
 
-### Community 211 - "GitHub App tokens for Docs Sync — Scouting"
-Cohesion: 0.50
+### Community 209 - "test-inventory.service.ts"
+Cohesion: 0.33
+Nodes (5): TestInventoryItemResponseDto, ApiProperty, DEFAULT_TEST_INVENTORY_ROWS, TEST_INVENTORY_TIERS, TestInventoryTier
+
+### Community 210 - "api-envelope.ts"
+Cohesion: 0.31
+Nodes (8): apiErrorFromBody(), isApiFailure(), isApiSuccess(), parseLegacyOrUnknownError(), unwrapApiData(), ApiError, ApiEnvelope, ApiErrorBody
+
+### Community 211 - "0031-github-app-docs-sync.md"
+Cohesion: 0.40
 Nodes (3): Expected after implementation, GitHub App tokens for Docs Sync — Scouting, Questions resolved
 
-### Community 220 - "Scouting Entries — Scouting"
+### Community 215 - "AiService"
 Cohesion: 0.40
-Nodes (4): Current state, Expected after implementation, Questions resolved, Scouting Entries — Scouting
+Nodes (3): AiService, Injectable, AiConnection
+
+### Community 218 - "AiConnection"
+Cohesion: 0.20
+Nodes (8): Inject, InjectRepository, AiConnection, Column, Entity, PrimaryGeneratedColumn, UpdateDateColumn, Optional
+
+### Community 219 - "CreateTestInventoryItemDto"
+Cohesion: 0.20
+Nodes (10): CreateTestInventoryItemDto, ApiProperty, ApiPropertyOptional, IsIn, IsInt, IsOptional, IsString, MaxLength (+2 more)
+
+### Community 220 - "Scouting Entries — Scouting"
+Cohesion: 0.19
+Nodes (7): Expected after implementation, Questions resolved, Requirement Ambiguity Tracking — Scouting, Current state, Expected after implementation, Questions resolved, Scouting Entries — Scouting
+
+### Community 221 - "jwt-auth.guard.ts"
+Cohesion: 0.25
+Nodes (5): IS_PUBLIC_KEY, JwtAuthGuard, JwtPayload, Injectable, @nestjs/jwt
+
+### Community 223 - "feature-test-health.service.ts"
+Cohesion: 0.33
+Nodes (4): FeatureTestHealthResponseDto, ApiProperty, TEST_HEALTH_STATUSES, TestHealthStatus
+
+### Community 224 - "FeatureBugTriage"
+Cohesion: 0.22
+Nodes (8): FeatureBugTriage, Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn, InjectRepository
 
 ### Community 225 - "Feature Review Checklist — Scouting"
 Cohesion: 0.50
@@ -1024,6 +1102,10 @@ Nodes (3): Expected after implementation, Feature Review Checklist — Scouting,
 ### Community 226 - "stress-rerun.mjs"
 Cohesion: 0.22
 Nodes (5): RFC-0039, args, root, runs, target
+
+### Community 227 - "UpdateTestInventoryItemDto"
+Cohesion: 0.22
+Nodes (9): ApiPropertyOptional, IsIn, IsInt, IsOptional, IsString, MaxLength, Min, MinLength (+1 more)
 
 ### Community 228 - "GitHub Actions CI — Scouting"
 Cohesion: 0.50
@@ -1045,9 +1127,17 @@ Nodes (3): Affected / graph-filtered PR tests — Scouting, Expected after imple
 Cohesion: 0.22
 Nodes (9): Acceptance criteria, Actions, CLI, Detailed design, Motivation, Out of scope, Policy link, RFC 0039 — Flaky / stress re-runner (+1 more)
 
-### Community 235 - "Per-step RACI letter ACL — Scouting"
-Cohesion: 0.50
-Nodes (3): Expected after implementation, Per-step RACI letter ACL — Scouting, Questions resolved
+### Community 234 - "TestInventoryService"
+Cohesion: 0.39
+Nodes (4): TestInventoryService, Injectable, SeedTestInventoryResult, TestInventoryItem
+
+### Community 235 - "CreateFeatureBugTriageDto"
+Cohesion: 0.25
+Nodes (8): CreateFeatureBugTriageDto, ApiProperty, ApiPropertyOptional, IsIn, IsOptional, IsString, MaxLength, MinLength
+
+### Community 236 - "FeatureBugTriage"
+Cohesion: 0.46
+Nodes (3): FeatureBugTriageService, Injectable, FeatureBugTriage
 
 ### Community 237 - "imports"
 Cohesion: 0.50
@@ -1057,12 +1147,36 @@ Nodes (4): imports, #components/*, #hooks/*, #lib/*
 Cohesion: 0.67
 Nodes (3): scripts, check-types, lint
 
+### Community 239 - "TestInventoryItem"
+Cohesion: 0.25
+Nodes (7): TestInventoryItem, Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn, InjectRepository
+
+### Community 240 - "UpdateFeatureBugTriageDto"
+Cohesion: 0.29
+Nodes (7): ApiPropertyOptional, IsIn, IsOptional, IsString, MaxLength, MinLength, UpdateFeatureBugTriageDto
+
+### Community 241 - "RfcCheckStatus"
+Cohesion: 0.47
+Nodes (4): FeatureRfcCheckResponseDto, ApiProperty, RFC_CHECK_STATUSES, RfcCheckStatus
+
+### Community 242 - "AI API Key Participation — Scouting"
+Cohesion: 0.33
+Nodes (5): AI API Key Participation — Scouting, Checklist, Current state, Expected, Link to process
+
+### Community 243 - "Similar Project Import / GitHub Search — Scouting"
+Cohesion: 0.33
+Nodes (5): Checklist, Current state, Expected, Link to process, Similar Project Import / GitHub Search — Scouting
+
+### Community 244 - "UpsertAiConnectionDto"
+Cohesion: 0.40
+Nodes (5): ApiProperty, IsString, MaxLength, MinLength, UpsertAiConnectionDto
+
 ### Community 245 - "Nightly / weekly full suite — Scouting"
 Cohesion: 0.50
 Nodes (3): Expected after implementation, Nightly / weekly full suite — Scouting, Questions resolved
 
-### Community 246 - "risk-based-test-inventory/scouting.md"
-Cohesion: 0.50
+### Community 246 - "Risk-Based Test Inventory — Scouting"
+Cohesion: 0.67
 Nodes (3): Expected after implementation, Questions resolved, Risk-Based Test Inventory — Scouting
 
 ### Community 247 - "Turbo test task — Scouting"
@@ -1077,24 +1191,72 @@ Nodes (3): Expected after implementation, Questions resolved, Web Playwright cri
 Cohesion: 0.50
 Nodes (3): Expected after implementation, Questions resolved, Web Vitest + RTL (+ MSW) — Scouting
 
+### Community 250 - "TestInventoryController"
+Cohesion: 0.40
+Nodes (4): TestInventoryController, ApiBearerAuth, ApiTags, Controller
+
+### Community 251 - "Scoutbook Feature List"
+Cohesion: 0.40
+Nodes (4): Existing Features (from docs/features/), How to Add More, Proposed Features for Next Sessions, Scoutbook Feature List
+
+### Community 253 - "Decisions Needed — Scouting"
+Cohesion: 0.50
+Nodes (3): Decisions Needed — Scouting, Expected after implementation, Questions resolved
+
+### Community 254 - "Feature Dependency Graph — Scouting"
+Cohesion: 0.50
+Nodes (3): Expected after implementation, Feature Dependency Graph — Scouting, Questions resolved
+
+### Community 255 - "Feature Kanban Board — Scouting"
+Cohesion: 0.50
+Nodes (3): Expected after implementation, Feature Kanban Board — Scouting, Questions resolved
+
+### Community 256 - "Feature RACI Matrix — Scouting"
+Cohesion: 0.50
+Nodes (3): Expected after implementation, Feature RACI Matrix — Scouting, Questions resolved
+
+### Community 257 - "Feature Release Log & Bug Triage — Scouting"
+Cohesion: 0.50
+Nodes (3): Expected after implementation, Feature Release Log & Bug Triage — Scouting, Questions resolved
+
+### Community 258 - "Feature RFC Document — Scouting"
+Cohesion: 0.50
+Nodes (3): Expected after implementation, Feature RFC Document — Scouting, Questions resolved
+
+### Community 259 - "Feature test health (Release observe) — Scouting"
+Cohesion: 0.50
+Nodes (3): Expected after implementation, Feature test health (Release observe) — Scouting, Questions resolved
+
+### Community 260 - "Scouting checklist template — Scouting"
+Cohesion: 0.50
+Nodes (3): Expected after implementation, Questions resolved, Scouting checklist template — Scouting
+
+### Community 261 - "CODEOWNERS — Scouting"
+Cohesion: 0.67
+Nodes (3): CODEOWNERS — Scouting, Expected after implementation, Questions resolved
+
+### Community 262 - "Flaky quarantine policy + automation — Scouting"
+Cohesion: 0.67
+Nodes (3): Expected after implementation, Flaky quarantine policy + automation — Scouting, Questions resolved
+
 ## Knowledge Gaps
-- **1253 isolated node(s):** `$schema`, `collection`, `sourceRoot`, `deleteOutDir`, `$schema` (+1248 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1885 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1281 isolated node(s):** `$schema`, `collection`, `sourceRoot`, `deleteOutDir`, `$schema` (+1276 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1956 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@nestjs/common` connect `@nestjs/common` to `scouting.service.ts`, `feature-raci.controller.ts`, `api/package.json`, `index.ts`, `docs-sync.service.ts`, `test-inventory.controller.ts`, `@nestjs/swagger`, `UpsertDocsSyncConnectionDto`, `feature-bug-triage.service.ts`, `swagger.ts`, `api-response.ts`, `features.module.ts`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
-- **Why does `AuthUser` connect `@nestjs/swagger` to `api.ts`, `index.ts`, `test-inventory.controller.ts`, `.upsert`, `UpsertFeatureTestingChecklistDto`, `FeatureRfcDocument`, `.create`, `UpsertFeatureReviewChecklistDto`, `feature-bug-triage.service.ts`, `FeatureUxDesign`, `scouting.service.ts`, `.create`, `.login`, `FeatureRfcCheck`, `FeatureTestPlan`, `FeaturesService`, `UpsertFeatureReleaseLogDto`, `FeatureImplementationLog`, `@nestjs/common`, `UpsertFeatureTestHealthDto`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
-- **Why does `react-router-dom` connect `button.tsx` to `web/package.json`, `sidebar.tsx`, `card.tsx`, `DashboardLayout.tsx`, `feature-graph-node.tsx`, `App.tsx`, `RegisterPage.tsx`, `feature-scouting-panel.tsx`, `KanbanBoardPage.tsx`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **Why does `@nestjs/common` connect `@nestjs/common` to `api/package.json`, `scouting.service.ts`, `feature-ux-design.service.ts`, `github-api.client.ts`, `features.module.ts`, `ai.service.ts`, `app.controller.ts`, `class-validator`, `api-response.ts`, `feature-raci.service.ts`, `features.service.ts`, `feature-bug-triage.service.ts`, `feature-test-plan.service.ts`, `feature-testing-checklist.service.ts`, `features.e2e-spec.ts`, `all-exceptions.filter.ts`, `test-inventory.service.ts`, `jwt-auth.guard.ts`, `feature-test-health.service.ts`, `FeatureBugTriage`, `app.module.ts`, `roles.guard.ts`, `swagger.ts`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Why does `AuthUser` connect `@nestjs/common` to `index.ts`, `scouting.service.ts`, `.update`, `.upsert`, `.apply`, `UpsertFeatureTestingChecklistDto`, `FeatureRfcDocument`, `.create`, `UpsertFeatureReviewChecklistDto`, `.create`, `.upsert`, `ai.service.ts`, `class-validator`, `FeatureUxDesign`, `features.service.ts`, `.create`, `.findById`, `.login`, `FeatureRfcCheck`, `FeatureTestPlan`, `FeaturesService`, `jwt-auth.guard.ts`, `UpsertFeatureReleaseLogDto`, `FeatureImplementationLog`, `roles.guard.ts`, `UpsertFeatureTestHealthDto`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+- **Why does `react-router-dom` connect `feature-scouting-panel.tsx` to `web/package.json`, `sidebar.tsx`, `button.tsx`, `DashboardLayout.tsx`, `feature-graph-node.tsx`, `App.tsx`, `feature-test-plan-panel.tsx`, `KanbanBoardPage.tsx`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **What connects `$schema`, `collection`, `sourceRoot` to the rest of the system?**
-  _1253 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `api.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.04336734693877551 - nodes in this community are weakly interconnected._
+  _1281 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `index.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.03243105209397344 - nodes in this community are weakly interconnected._
 - **Should `Scoutbook — Agent Policy` be split into smaller, more focused modules?**
   _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
 - **Should `web/package.json` be split into smaller, more focused modules?**

@@ -15,9 +15,14 @@ import type {
   TestInventoryItemInput,
   TestInventoryTier,
   UpdateTestInventoryItemRequest,
+  AiApplyScoutingRequest,
+  AiApplyScoutingResult,
+  AiConnection,
+  AiSuggestScoutingResult,
   DocsSyncConnection,
   DocsSyncResult,
   Feature,
+  UpsertAiConnectionRequest,
   FeatureBugTriage,
   FeatureImplementationLog,
   FeatureRelation,
@@ -543,5 +548,46 @@ export const docsSyncApi = {
 
   sync(token: string) {
     return httpClient.post<DocsSyncResult>('/docs-sync/sync', {}, token);
+  },
+};
+
+export const aiApi = {
+  getConnection(token: string) {
+    return httpClient.get<AiConnection>('/ai/connection', token);
+  },
+
+  upsertConnection(token: string, payload: UpsertAiConnectionRequest) {
+    return httpClient.request<AiConnection>(
+      '/ai/connection',
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+      token,
+    );
+  },
+
+  deleteConnection(token: string) {
+    return httpClient.delete<AiConnection>('/ai/connection', token);
+  },
+
+  suggestScouting(token: string, featureId: number) {
+    return httpClient.post<AiSuggestScoutingResult>(
+      `/features/${featureId}/ai/suggest-scouting`,
+      {},
+      token,
+    );
+  },
+
+  applyScouting(
+    token: string,
+    featureId: number,
+    payload: AiApplyScoutingRequest,
+  ) {
+    return httpClient.post<AiApplyScoutingResult>(
+      `/features/${featureId}/ai/apply-scouting`,
+      payload,
+      token,
+    );
   },
 };

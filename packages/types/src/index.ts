@@ -39,6 +39,7 @@ export type AppSubject =
   | 'UxDesign'
   | 'TestPlan'
   | 'TestHealth'
+  | 'AiConnection'
   | 'all';
 
 export type AppAction =
@@ -71,6 +72,7 @@ export function defineAbilitiesFor(role: UserRole): AppAbility {
   const { can, build } = new AbilityBuilder<AppAbility>(createMongoAbility);
 
   can('read', 'all');
+  can('manage', 'AiConnection');
 
   for (const subject of STAGE_ARTIFACTS) {
     can('update', subject);
@@ -370,6 +372,45 @@ export interface ScoutingEntry {
   status: ScoutingStatus;
   createdAt: string;
   updatedAt: string;
+}
+
+/** SpaceXSI (xAI) AI assistant connection (RFC 0041). */
+export type AiProvider = 'XAI';
+
+export const AI_PROVIDERS: AiProvider[] = ['XAI'];
+
+/** Per-user AI connection status. Never includes secrets. */
+export interface AiConnection {
+  configured: boolean;
+  provider: AiProvider;
+  hasKey: boolean;
+  apiKeyLastFour: string | null;
+  updatedAt: string | null;
+}
+
+export interface UpsertAiConnectionRequest {
+  /** Required — always send a new key on PUT */
+  apiKey: string;
+}
+
+/** Draft scouting row from AI (not persisted until apply). */
+export interface AiScoutingSuggestion {
+  question: string;
+  currentState: string;
+  expected: string;
+}
+
+export interface AiSuggestScoutingResult {
+  suggestions: AiScoutingSuggestion[];
+}
+
+export interface AiApplyScoutingRequest {
+  suggestions: AiScoutingSuggestion[];
+}
+
+export interface AiApplyScoutingResult {
+  added: number;
+  rows: ScoutingEntry[];
 }
 
 /** Result of POST .../scouting/seed (RFC 0024). */

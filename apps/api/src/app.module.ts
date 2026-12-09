@@ -9,6 +9,7 @@ import { AuthModule } from '@api/auth/auth.module.js';
 import { AllExceptionsFilter } from '@api/common/filters/all-exceptions.filter.js';
 import { ResponseTransformInterceptor } from '@api/common/interceptors/response-transform.interceptor.js';
 import { RequestContextMiddleware } from '@api/common/middleware/request-context.middleware.js';
+import { AiModule } from '@api/ai/ai.module.js';
 import { FeaturesModule } from '@api/features/features.module.js';
 import { DocsSyncModule } from '@api/docs-sync/docs-sync.module.js';
 import { TestInventoryModule } from '@api/test-inventory/test-inventory.module.js';
@@ -37,6 +38,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     FeaturesModule,
     DocsSyncModule,
+    AiModule,
     TestInventoryModule,
   ],
   controllers: [AppController],
