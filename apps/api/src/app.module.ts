@@ -12,6 +12,7 @@ import { RequestContextMiddleware } from '@api/common/middleware/request-context
 import { AiModule } from '@api/ai/ai.module.js';
 import { FeaturesModule } from '@api/features/features.module.js';
 import { DocsSyncModule } from '@api/docs-sync/docs-sync.module.js';
+import { ProjectImportModule } from '@api/project-import/project-import.module.js';
 import { TestInventoryModule } from '@api/test-inventory/test-inventory.module.js';
 import { UsersModule } from '@api/users/users.module.js';
 
@@ -39,6 +40,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     FeaturesModule,
     DocsSyncModule,
     AiModule,
+    ProjectImportModule,
     TestInventoryModule,
   ],
   controllers: [AppController],

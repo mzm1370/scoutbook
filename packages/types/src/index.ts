@@ -413,6 +413,51 @@ export interface AiApplyScoutingResult {
   rows: ScoutingEntry[];
 }
 
+/** Draft scouting row from project import heuristics (RFC 0042). */
+export interface ProjectImportSuggestion {
+  question: string;
+  currentState: string;
+  expected: string;
+}
+
+/** Analyze preview — never persisted until apply (RFC 0042). */
+export interface ImportPreview {
+  owner: string;
+  repo: string;
+  repoUrl: string;
+  defaultBranch: string;
+  description: string;
+  suggestedTitle: string;
+  suggestedProblem: string;
+  suggestedRiskTier: RiskTier;
+  suggestedProcessTrack: FeatureProcessTrack;
+  poNotes: string;
+  developerNotes: string;
+  qaNotes: string;
+  signals: string[];
+  suggestions: ProjectImportSuggestion[];
+  usedDocsSyncToken: boolean;
+}
+
+export interface AnalyzeProjectImportRequest {
+  repoUrl: string;
+}
+
+export interface ApplyProjectImportRequest {
+  repoUrl: string;
+  title?: string;
+  problem?: string;
+  riskTier?: RiskTier;
+  processTrack?: FeatureProcessTrack;
+  suggestions: ProjectImportSuggestion[];
+}
+
+export interface ApplyProjectImportResult {
+  feature: Feature;
+  added: number;
+  rows: ScoutingEntry[];
+}
+
 /** Result of POST .../scouting/seed (RFC 0024). */
 export interface SeedScoutingChecklistResult {
   seeded: boolean;

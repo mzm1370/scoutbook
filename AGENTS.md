@@ -83,9 +83,11 @@ Board: `/board` — 8-stage Kanban (RFC 0011).
   (xAI) key (RFC 0041)
 - AI scouting assist: `POST /features/:id/ai/suggest-scouting`,
   `POST .../ai/apply-scouting` — drafts then human Apply (RFC 0041)
+- Project import: `POST /project-import/analyze` (auth),
+  `POST /project-import/apply` (**PO**) — GitHub URL → Feature + scouting (RFC 0042)
 - Web routes: `/features`, `/features/new`, `/features/:id`, `/board`, `/decisions`,
-  `/ambiguity`, `/inventory`, `/settings` (Docs Sync + AI key)
-- RFCs: `0002`–`0012`, `0018`–`0041`
+  `/ambiguity`, `/inventory`, `/import`, `/settings` (Docs Sync + AI key)
+- RFCs: `0002`–`0012`, `0018`–`0042`
 
 ## Import aliases
 

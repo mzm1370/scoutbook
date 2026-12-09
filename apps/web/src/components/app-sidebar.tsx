@@ -1,6 +1,7 @@
 import {
   ClipboardList,
   Columns3,
+  FolderGit2,
   GitBranch,
   LayoutDashboard,
   ListTodo,
@@ -37,6 +38,7 @@ const mainNav = [
   { to: '/decisions', label: 'Decisions Needed', icon: ListTodo, end: true },
   { to: '/ambiguity', label: 'Ambiguity tracking', icon: Table2, end: true },
   { to: '/inventory', label: 'Test inventory', icon: ShieldAlert, end: true },
+  { to: '/import', label: 'Import', icon: FolderGit2, end: true },
   { to: '/settings', label: 'Settings', icon: Settings2, end: true },
 ] as const;
 

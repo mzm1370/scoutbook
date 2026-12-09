@@ -12,15 +12,15 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "tsc-watch -p tsconfig.build.json --onSuccess ./scripts/after-compile.sh",
-    "start:debug": "tsc-watch -p tsconfig.build.json --onSuccess \"tsc-alias -p tsconfig.build.json && node --inspect-brk dist/main.js\"",
-    "start:prod": "node dist/main",
+    "start:debug": "tsc-watch -p tsconfig.build.json --onSuccess \"tsc-alias -p tsconfig.build.json && node --experimental-strip-types --inspect-brk dist/main.js\"",
+    "start:prod": "node --experimental-strip-types dist/main.js",
     "lint": "oxlint src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "openapi:export": "nest build && tsc-alias -p tsconfig.build.json && node dist/openapi-export.js"
+    "openapi:export": "nest build && tsc-alias -p tsconfig.build.json && node --experimental-strip-types dist/openapi-export.js"
   },
   "dependencies": {
     "@casl/ability": "^7.0.1",

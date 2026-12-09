@@ -19,9 +19,13 @@ import type {
   AiApplyScoutingResult,
   AiConnection,
   AiSuggestScoutingResult,
+  AnalyzeProjectImportRequest,
+  ApplyProjectImportRequest,
+  ApplyProjectImportResult,
   DocsSyncConnection,
   DocsSyncResult,
   Feature,
+  ImportPreview,
   UpsertAiConnectionRequest,
   FeatureBugTriage,
   FeatureImplementationLog,
@@ -586,6 +590,24 @@ export const aiApi = {
   ) {
     return httpClient.post<AiApplyScoutingResult>(
       `/features/${featureId}/ai/apply-scouting`,
+      payload,
+      token,
+    );
+  },
+};
+
+export const projectImportApi = {
+  analyze(token: string, payload: AnalyzeProjectImportRequest) {
+    return httpClient.post<ImportPreview>(
+      '/project-import/analyze',
+      payload,
+      token,
+    );
+  },
+
+  apply(token: string, payload: ApplyProjectImportRequest) {
+    return httpClient.post<ApplyProjectImportResult>(
+      '/project-import/apply',
       payload,
       token,
     );

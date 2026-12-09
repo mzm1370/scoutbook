@@ -14,6 +14,7 @@ import { KanbanBoardPage } from '@web/pages/KanbanBoardPage';
 import { LifecyclePage } from '@web/pages/LifecyclePage';
 import { LoginPage } from '@web/pages/LoginPage';
 import { NewFeaturePage } from '@web/pages/NewFeaturePage';
+import { ProjectImportPage } from '@web/pages/ProjectImportPage';
 import { RegisterPage } from '@web/pages/RegisterPage';
 import { SettingsPage } from '@web/pages/SettingsPage';
 import { TestInventoryPage } from '@web/pages/TestInventoryPage';
@@ -38,6 +39,7 @@ export default function App() {
                 <Route path="/decisions" element={<DecisionsNeededPage />} />
                 <Route path="/ambiguity" element={<AmbiguityTrackingPage />} />
                 <Route path="/inventory" element={<TestInventoryPage />} />
+                <Route path="/import" element={<ProjectImportPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
             </Route>

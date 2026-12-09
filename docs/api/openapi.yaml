@@ -1885,6 +1885,70 @@ paths:
       security: *a35
       summary: Apply selected AI scouting drafts as INVESTIGATING entries
       tags: *a36
+  /project-import/analyze:
+    post:
+      operationId: analyze
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeProjectImportDto"
+      responses:
+        "200":
+          description: ImportPreview
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: &a37
+        - access-token: []
+      summary: Analyze a GitHub repo URL into an import preview (no DB write)
+      tags: &a38
+        - project-import
+  /project-import/apply:
+    post:
+      operationId: apply
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplyProjectImportDto"
+      responses:
+        "200":
+          description: ApplyProjectImportResult
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a37
+      summary: "PO: create Feature + INVESTIGATING scouting from import preview"
+      tags: *a38
   /test-inventory:
     get:
       operationId: list
@@ -1919,10 +1983,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a37
+      security: &a39
         - access-token: []
       summary: List risk-based test inventory rows
-      tags: &a38
+      tags: &a40
         - test-inventory
     post:
       operationId: create
@@ -1958,9 +2022,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a37
+      security: *a39
       summary: Create a test inventory row
-      tags: *a38
+      tags: *a40
   /test-inventory/seed:
     post:
       operationId: seed
@@ -1980,9 +2044,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a37
+      security: *a39
       summary: Seed default inventory rows if the table is empty
-      tags: *a38
+      tags: *a40
   /test-inventory/{id}:
     patch:
       operationId: update
@@ -2029,9 +2093,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a37
+      security: *a39
       summary: Update a test inventory row
-      tags: *a38
+      tags: *a40
     delete:
       operationId: remove
       parameters:
@@ -2061,9 +2125,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a37
+      security: *a39
       summary: Delete a test inventory row
-      tags: *a38
+      tags: *a40
 info:
   title: Scoutbook API
   description: Scoutbook backend — structured decision records for PO/PM/Developer/QA teams. Auth uses
@@ -2337,7 +2401,7 @@ components:
       properties:
         stage:
           type: string
-          enum: &a39
+          enum: &a41
             - IDEA
             - SCOUTING
             - RFC
@@ -2361,12 +2425,12 @@ components:
           example: 1
         fromStage:
           type: string
-          enum: *a39
+          enum: *a41
           nullable: true
           example: IDEA
         toStage:
           type: string
-          enum: *a39
+          enum: *a41
           example: SCOUTING
         changedByUserId:
           type: number
@@ -2404,7 +2468,7 @@ components:
           example: PO only
         status:
           type: string
-          enum: &a40
+          enum: &a42
             - READY
             - DECISION_REQUIRED
             - INVESTIGATING
@@ -2466,7 +2530,7 @@ components:
           description: Required when status is READY
         status:
           type: string
-          enum: *a40
+          enum: *a42
           example: INVESTIGATING
       required:
         - question
@@ -2489,7 +2553,7 @@ components:
           maxLength: 300
         status:
           type: string
-          enum: *a40
+          enum: *a42
     DecisionNeededItemResponseDto:
       type: object
       properties:
@@ -2504,7 +2568,7 @@ components:
           example: GitHub Docs Sync
         featureStage:
           type: string
-          enum: *a39
+          enum: *a41
           example: SCOUTING
         riskTier:
           type: string
@@ -2559,7 +2623,7 @@ components:
           example: GitHub Docs Sync
         featureStage:
           type: string
-          enum: *a39
+          enum: *a41
           example: SCOUTING
         riskTier:
           type: string
@@ -2582,7 +2646,7 @@ components:
           example: ""
         status:
           type: string
-          enum: *a40
+          enum: *a42
           example: INVESTIGATING
         updatedAt:
           type: string
@@ -2610,7 +2674,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a41
+          enum: &a43
             - NOT_CHECKED
             - NOT_NEEDED
             - NEEDED
@@ -2658,7 +2722,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a41
+          enum: *a43
           example: NOT_NEEDED
         changesSharedApi:
           type: boolean
@@ -2693,7 +2757,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a42
+          enum: &a44
             - DRAFT
             - ACCEPTED
             - REJECTED
@@ -2740,7 +2804,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a42
+          enum: *a44
           example: DRAFT
         summary:
           type: string
@@ -2770,7 +2834,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a43
+          enum: &a45
             - NOT_STARTED
             - IN_PROGRESS
             - READY
@@ -2826,7 +2890,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a43
+          enum: *a45
           example: IN_PROGRESS
         happyPathCovered:
           type: boolean
@@ -2868,7 +2932,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a44
+          enum: &a46
             - NOT_STARTED
             - IN_PROGRESS
             - READY
@@ -2916,7 +2980,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a44
+          enum: *a46
           example: READY
         unitPlanned:
           type: boolean
@@ -2950,7 +3014,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a45
+          enum: &a47
             - NOT_STARTED
             - WATCHING
             - HEALTHY
@@ -3014,7 +3078,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a45
+          enum: *a47
           example: WATCHING
         failureRateChecked:
           type: boolean
@@ -3067,7 +3131,7 @@ components:
           example: Implement it
         poValue:
           type: string
-          enum: &a46
+          enum: &a48
             - ""
             - R
             - A
@@ -3076,23 +3140,23 @@ components:
           example: I
         pmValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: I
         developerValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: R
         qaValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: I
         designerValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: C
         techLeadValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: C
         sortOrder:
           type: number
@@ -3125,27 +3189,27 @@ components:
           maxLength: 120
         poValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: I
         pmValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: I
         developerValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: R
         qaValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: I
         designerValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: C
         techLeadValue:
           type: string
-          enum: *a46
+          enum: *a48
           example: C
         sortOrder:
           type: number
@@ -3178,7 +3242,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a47
+          enum: &a49
             - NOT_STARTED
             - IN_PROGRESS
             - READY_FOR_TEST
@@ -3217,7 +3281,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a47
+          enum: *a49
           example: IN_PROGRESS
         summary:
           type: string
@@ -3244,7 +3308,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a48
+          enum: &a50
             - NOT_STARTED
             - IN_PROGRESS
             - PASSED
@@ -3291,7 +3355,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a48
+          enum: *a50
           example: IN_PROGRESS
         unitOrIntegrationPassed:
           type: boolean
@@ -3326,7 +3390,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a49
+          enum: &a51
             - NOT_STARTED
             - IN_PROGRESS
             - APPROVED
@@ -3381,7 +3445,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a49
+          enum: *a51
           example: IN_PROGRESS
         acceptanceCriteriaMet:
           type: boolean
@@ -3424,7 +3488,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a50
+          enum: &a52
             - NOT_STARTED
             - SHIPPED
             - OBSERVING
@@ -3464,7 +3528,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a50
+          enum: *a52
           example: SHIPPED
         summary:
           type: string
@@ -3500,14 +3564,14 @@ components:
           example: 1. Open on phone 2. Tap Assign
         bugType:
           type: string
-          enum: &a51
+          enum: &a53
             - REGRESSION
             - SCOUTING_GAP
             - UNSURE
           example: REGRESSION
         riskTier:
           type: string
-          enum: &a52
+          enum: &a54
             - P1
             - P2
             - P3
@@ -3515,7 +3579,7 @@ components:
           example: P2
         status:
           type: string
-          enum: &a53
+          enum: &a55
             - OPEN
             - RESOLVED
             - ESCALATED_TO_PO
@@ -3559,15 +3623,15 @@ components:
           maxLength: 500
         bugType:
           type: string
-          enum: *a51
+          enum: *a53
           example: REGRESSION
         riskTier:
           type: string
-          enum: *a52
+          enum: *a54
           example: P2
         status:
           type: string
-          enum: *a53
+          enum: *a55
           example: OPEN
       required:
         - whatHappened
@@ -3587,13 +3651,13 @@ components:
           maxLength: 500
         bugType:
           type: string
-          enum: *a51
+          enum: *a53
         riskTier:
           type: string
-          enum: *a52
+          enum: *a54
         status:
           type: string
-          enum: *a53
+          enum: *a55
     FeatureRelationResponseDto:
       type: object
       properties:
@@ -3608,7 +3672,7 @@ components:
           example: 2
         type:
           type: string
-          enum: &a54
+          enum: &a56
             - BLOCKS
           example: BLOCKS
         createdByUserId:
@@ -3635,7 +3699,7 @@ components:
           example: 2
         type:
           type: string
-          enum: *a54
+          enum: *a56
           example: BLOCKS
       required:
         - fromFeatureId
@@ -3652,7 +3716,7 @@ components:
           example: https://github.com/acme/app
         authMode:
           type: string
-          enum: &a55
+          enum: &a57
             - PAT
             - GITHUB_APP
           example: PAT
@@ -3702,7 +3766,7 @@ components:
           example: https://github.com/acme/app
         authMode:
           type: string
-          enum: *a55
+          enum: *a57
           example: PAT
           description: Defaults to PAT when omitted
         token:
@@ -3825,6 +3889,64 @@ components:
       required:
         - added
         - rows
+    AnalyzeProjectImportDto:
+      type: object
+      properties:
+        repoUrl:
+          type: string
+          example: https://github.com/owner/repo
+          description: GitHub URL or owner/repo
+          maxLength: 300
+      required:
+        - repoUrl
+    ProjectImportSuggestionDto:
+      type: object
+      properties:
+        question:
+          type: string
+          maxLength: 200
+        currentState:
+          type: string
+          maxLength: 300
+        expected:
+          type: string
+          maxLength: 300
+      required:
+        - question
+        - currentState
+        - expected
+    ApplyProjectImportDto:
+      type: object
+      properties:
+        repoUrl:
+          type: string
+          example: https://github.com/owner/repo
+          maxLength: 300
+        title:
+          type: string
+          maxLength: 200
+        problem:
+          type: string
+          maxLength: 500
+        riskTier:
+          type: string
+          enum:
+            - P1
+            - P2
+            - P3
+        processTrack:
+          type: string
+          enum:
+            - LIGHT
+            - RFC
+        suggestions:
+          maxItems: 8
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectImportSuggestionDto"
+      required:
+        - repoUrl
+        - suggestions
     TestInventoryItemResponseDto:
       type: object
       properties:
@@ -3839,7 +3961,7 @@ components:
           example: packages/types
         tier:
           type: string
-          enum: &a56
+          enum: &a58
             - P1
             - P2
             - P3
@@ -3882,7 +4004,7 @@ components:
           maxLength: 200
         tier:
           type: string
-          enum: *a56
+          enum: *a58
           example: P1
         why:
           type: string
@@ -3907,7 +4029,7 @@ components:
           maxLength: 200
         tier:
           type: string
-          enum: *a56
+          enum: *a58
         why:
           type: string
           maxLength: 300

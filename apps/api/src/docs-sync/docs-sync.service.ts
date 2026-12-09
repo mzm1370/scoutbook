@@ -80,6 +80,21 @@ export class DocsSyncService {
     return this.toStatus(row);
   }
 
+  /**
+   * Best-effort token for read APIs (RFC 0042 project import).
+   * Returns null when Docs Sync is not configured or credentials fail.
+   */
+  async tryResolveAccessToken(): Promise<string | null> {
+    const row = await this.findSingleton();
+    if (!row) return null;
+    try {
+      const key = this.requireEncryptionKey();
+      return await this.resolveAccessToken(row, key);
+    } catch {
+      return null;
+    }
+  }
+
   async upsertConnection(
     dto: UpsertDocsSyncConnectionDto,
     userId: number,
