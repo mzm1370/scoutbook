@@ -3,6 +3,9 @@ import type { AiScoutingSuggestion } from '@scoutbook/types';
 
 const XAI_BASE = 'https://api.x.ai/v1';
 const XAI_MODEL = 'grok-4.7';
+/** Suggest is short JSON — keep reasoning low so nginx/proxy do not time out. */
+const XAI_REASONING_EFFORT = 'low';
+const XAI_TIMEOUT_MS = 90_000;
 const MAX_SUGGESTIONS = 5;
 
 export type XaiChatClient = {
@@ -14,20 +17,27 @@ export const XAI_CHAT_CLIENT = Symbol('XAI_CHAT_CLIENT');
 
 export const fetchXaiChatClient: XaiChatClient = {
   async completeJson(apiKey, system, user) {
-    const res = await fetch(`${XAI_BASE}/responses`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey.trim()}`,
-      },
-      body: JSON.stringify({
-        model: XAI_MODEL,
-        input: [
-          { role: 'system', content: system },
-          { role: 'user', content: user },
-        ],
-      }),
-    });
+    let res: Response;
+    try {
+      res = await fetch(`${XAI_BASE}/responses`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey.trim()}`,
+        },
+        body: JSON.stringify({
+          model: XAI_MODEL,
+          reasoning: { effort: XAI_REASONING_EFFORT },
+          input: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+        }),
+        signal: AbortSignal.timeout(XAI_TIMEOUT_MS),
+      });
+    } catch (err) {
+      throw new BadRequestException(formatXaiNetworkError(err));
+    }
     if (!res.ok) {
       const body = await res.text().catch(() => '');
       throw new BadRequestException(formatXaiError(res.status, body));
@@ -54,6 +64,39 @@ export const fetchXaiChatClient: XaiChatClient = {
     return content;
   },
 };
+
+function formatXaiNetworkError(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  const cause =
+    err instanceof Error && err.cause instanceof Error
+      ? err.cause.message
+      : err instanceof Error && err.cause
+        ? String(err.cause)
+        : '';
+  const combined = `${message} ${cause}`.toLowerCase();
+  if (
+    combined.includes('abort') ||
+    combined.includes('timeout') ||
+    combined.includes('timed out')
+  ) {
+    return (
+      'AI request timed out. Try again — Suggest uses a short prompt; ' +
+      'if this keeps happening, check network access to api.x.ai.'
+    );
+  }
+  if (
+    combined.includes('fetch failed') ||
+    combined.includes('econnrefused') ||
+    combined.includes('enotfound') ||
+    combined.includes('cert') ||
+    combined.includes('network')
+  ) {
+    return (
+      'Could not reach api.x.ai (network/TLS). Check outbound internet from the API host, then retry Suggest.'
+    );
+  }
+  return `AI provider network error: ${message}${cause ? ` (${cause})` : ''}`;
+}
 
 function formatXaiError(status: number, body: string): string {
   const lower = body.toLowerCase();
@@ -167,4 +210,4 @@ function extractJson(raw: string): string {
   return trimmed.slice(start);
 }
 
-export { XAI_MODEL, MAX_SUGGESTIONS };
+export { XAI_MODEL, MAX_SUGGESTIONS, XAI_REASONING_EFFORT, XAI_TIMEOUT_MS };

@@ -23,6 +23,9 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true,
+        // Grok Suggest can exceed default ~60s when reasoning runs high
+        timeout: 120_000,
+        proxyTimeout: 120_000,
         rewrite: (p) => p.replace(/^\/api/, ''),
       },
     },
