@@ -43,8 +43,10 @@ yarn-error.log*
 .DS_Store
 *.pem
 
-# IDE
+# IDE / editors (local only — do not commit)
 .idea/
+.cursor/
+.vscode/
 
 # Local graphify cache (keep repo-root graphify-out/ graph committed for agents)
 .graphify_cache/
