@@ -35,6 +35,7 @@ import { PageHeader } from '@web/components/page-header';
 import { RiskBadge, StageBadge, TrackBadge } from '@web/components/feature-badges';
 import { featuresApi } from '@web/lib/api';
 import { startEffectAsync } from '@web/lib/effect-async';
+import { useProject } from '@web/projects/ProjectContext';
 
 type SectionId =
   | 'overview'
@@ -116,6 +117,7 @@ export function FeatureDetailPage() {
   const { id } = useParams();
   const { token, user } = useAuth();
   const ability = useAbility();
+  const { setActiveProjectId } = useProject();
   const [feature, setFeature] = useState<Feature | null>(null);
   const [raciRows, setRaciRows] = useState<RaciAssignment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -162,6 +164,8 @@ export function FeatureDetailPage() {
         if (!ctl.cancelled) {
           setFeature(row);
           setOpenSections(defaultOpenMap(row.currentStage));
+          // Pin header project to this Feature’s owner; switcher is locked here.
+          setActiveProjectId(row.projectId);
         }
       } catch {
         if (!ctl.cancelled) setFeature(null);
@@ -169,7 +173,7 @@ export function FeatureDetailPage() {
         if (!ctl.cancelled) setLoading(false);
       }
     });
-  }, [canFetch, token, featureId]);
+  }, [canFetch, token, featureId, setActiveProjectId]);
 
   const currentSection = useMemo(
     () => (feature ? sectionForStage(feature.currentStage) : 'overview'),

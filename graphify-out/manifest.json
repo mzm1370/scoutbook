@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/pages/FeatureDetailPage.tsx": {
-    "mtime": 1796798905.4659848,
-    "seen": 1796800355.335437,
-    "ast_hash": "42cf7c49c4c9a67e7f5ec6d99c8034ae",
+    "mtime": 1796802650.5919156,
+    "seen": 1796802665.4195895,
+    "ast_hash": "60dab541f286001c7a75e8d5f6479626",
     "semantic_hash": ""
   },
   "apps/web/src/pages/FeaturesPage.tsx": {
@@ -2664,9 +2664,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/project-switcher.tsx": {
-    "mtime": 1796800226.0460765,
-    "seen": 1796800355.3347473,
-    "ast_hash": "e25928be0e8ee14f25c68a81e21774be",
+    "mtime": 1796802643.6161125,
+    "seen": 1796802665.41894,
+    "ast_hash": "705b1dc96271bfca04f84b9590f3f7aa",
     "semantic_hash": ""
   },
   "apps/web/src/projects/ProjectContext.tsx": {
