@@ -27,7 +27,7 @@ Do not invent a second policy; apply this checklist on every web UI change.
 
 ## Reference pattern
 
-`apps/web/src/pages/SettingsPage.tsx` — project rows, Sync/Edit/Delete grid, full-width form CTAs.
+`apps/web/src/pages/SettingsPage.tsx` — project rows, Sync/Edit/Remove grid, full-width form CTAs.
 
 ## When fixing “not responsive”
 

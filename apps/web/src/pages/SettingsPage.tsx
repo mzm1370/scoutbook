@@ -95,6 +95,7 @@ export function SettingsPage() {
   const [aiConnection, setAiConnection] = useState<AiConnection | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncingId, setSyncingId] = useState<number | null>(null);
+  const [removingId, setRemovingId] = useState<number | null>(null);
 
   const {
     register,
@@ -294,19 +295,26 @@ export function SettingsPage() {
     }
   }
 
-  async function onDelete(project: Project) {
+  async function onRemove(project: Project) {
     if (!token || !isPo) return;
+    const ok = window.confirm(
+      `Remove project “${project.name}”? This cannot be undone.\n\nBlocked if Features still belong to this project — move or delete those Features first.`,
+    );
+    if (!ok) return;
+    setRemovingId(project.id);
     try {
       const rows = await projectsApi.remove(token, project.id);
       setProjects(rows);
       await refreshProjects();
-      notifySuccess('Project deleted');
+      notifySuccess('Project removed');
       if (editing?.id === project.id) {
         setShowForm(false);
         setEditing(null);
       }
     } catch {
-      // toast
+      // toast (e.g. Features still linked)
+    } finally {
+      setRemovingId(null);
     }
   }
 
@@ -422,11 +430,19 @@ export function SettingsPage() {
                           </Button>
                           <Button
                             type="button"
-                            variant="outline"
+                            variant="destructive"
                             className="min-h-11 w-full touch-manipulation px-2 sm:w-auto sm:px-3"
-                            onClick={() => void onDelete(project)}
+                            disabled={
+                              removingId === project.id ||
+                              syncingId === project.id
+                            }
+                            onClick={() => void onRemove(project)}
+                            aria-label={`Remove project ${project.name}`}
                           >
-                            Delete
+                            {removingId === project.id ? (
+                              <Loader2 className="size-4 animate-spin" />
+                            ) : null}
+                            Remove
                           </Button>
                         </div>
                       ) : null}
