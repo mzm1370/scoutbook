@@ -253,6 +253,38 @@ describe('AiService (RFC 0041 / 0044)', () => {
     expect(docsSyncService.requireProjectEntity).toHaveBeenCalledWith(1);
   });
 
+  it('suggestFields feature-define-help uses PO coach prompt', async () => {
+    connectionRepo.findOneBy.mockResolvedValue({
+      userId: 7,
+      encryptedApiKey: encryptToken('xai_test_key_xxxx', KEY),
+      apiKeyLastFour: 'xxxx',
+    });
+    featuresRepo.find.mockResolvedValue([]);
+    vi.mocked(xai.completeJson).mockResolvedValue(
+      JSON.stringify({
+        suggestions: {
+          title: 'Guest cart sync',
+          problem: 'Shoppers lose carts across devices.',
+          poNotes: 'Unblocks checkout completion for guests.',
+        },
+      }),
+    );
+
+    const result = await service.suggestFields(7, {
+      targetProjectId: 1,
+      section: 'feature-define-help',
+      fields: { title: '', problem: '', poNotes: '' },
+    });
+
+    expect(result.suggestions.title).toBe('Guest cart sync');
+    expect(result.suggestions.poNotes).toMatch(/checkout/i);
+    expect(xai.completeJson).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.stringMatching(/Product Owner coach/i),
+      expect.stringMatching(/stuck/i),
+    );
+  });
+
   it('apply creates INVESTIGATING scouting rows', async () => {
     featuresService.findById.mockResolvedValue({ id: 1 });
     scoutingService.create.mockResolvedValue({

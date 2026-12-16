@@ -78,4 +78,17 @@ export class ApplyProjectImportDto {
   @ValidateNested({ each: true })
   @Type(() => ProjectImportSuggestionDto)
   suggestions!: ProjectImportSuggestionDto[];
+
+  @ApiPropertyOptional({
+    description: 'HITL stage drafts echoed back on Apply (RFC 0045)',
+    type: 'object',
+    additionalProperties: { type: 'string' },
+  })
+  @IsOptional()
+  stageDrafts?: {
+    rfcSummary?: string;
+    uxHappy?: string;
+    testPlanNotes?: string;
+    implementationSummary?: string;
+  };
 }

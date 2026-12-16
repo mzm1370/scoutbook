@@ -29,20 +29,29 @@ export class ProjectImportController {
 
   @Post('analyze')
   @ApiOperation({
-    summary: 'Analyze a GitHub repo URL into an import preview (no DB write)',
+    summary:
+      'Repo Scout: analyze 1–5 GitHub URLs into one import preview (RFC 0045)',
   })
   @ApiOkResponse({ description: 'ImportPreview' })
   @ApiBadRequestResponse({ type: ApiFailureEnvelopeDto })
   @ApiUnauthorizedResponse({ type: ApiFailureEnvelopeDto })
-  analyze(@Body() dto: AnalyzeProjectImportDto): Promise<ImportPreview> {
-    return this.projectImportService.analyze(dto.repoUrl);
+  analyze(
+    @Body() dto: AnalyzeProjectImportDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<ImportPreview> {
+    return this.projectImportService.analyzeMany({
+      repoUrl: dto.repoUrl,
+      repoUrls: dto.repoUrls,
+      userId: user.id,
+    });
   }
 
   @Post('apply')
   @UseGuards(PoliciesGuard)
   @CheckPolicies((ability) => ability.can('create', 'Feature'))
   @ApiOperation({
-    summary: 'PO: create Feature + INVESTIGATING scouting from import preview',
+    summary:
+      'PO: create Feature + INVESTIGATING scouting from Repo Scout preview',
   })
   @ApiOkResponse({ description: 'ApplyProjectImportResult' })
   @ApiBadRequestResponse({ type: ApiFailureEnvelopeDto })

@@ -134,30 +134,55 @@ export function NewFeaturePage() {
       >
         <FieldGroup>
           <Field data-invalid={!!errors.title}>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <FieldLabel htmlFor="feature-title">Title</FieldLabel>
-              <AiFieldSuggestButton
-                section="new-feature"
-                fields={{
-                  title: watch('title') ?? '',
-                  problem: watch('problem') ?? '',
-                }}
-                disabled={isSubmitting}
-                onSuggested={(suggestions) => {
-                  if (suggestions.title) {
-                    setValue('title', suggestions.title, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
-                  }
-                  if (suggestions.problem) {
-                    setValue('problem', suggestions.problem, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
-                  }
-                }}
-              />
+              <div className="flex flex-wrap items-center justify-end gap-1">
+                <AiFieldSuggestButton
+                  section="new-feature"
+                  fields={{
+                    title: watch('title') ?? '',
+                    problem: watch('problem') ?? '',
+                  }}
+                  disabled={isSubmitting}
+                  onSuggested={(suggestions) => {
+                    if (suggestions.title) {
+                      setValue('title', suggestions.title, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    }
+                    if (suggestions.problem) {
+                      setValue('problem', suggestions.problem, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    }
+                  }}
+                />
+                <AiFieldSuggestButton
+                  section="feature-define-help"
+                  label="Help me define"
+                  fields={{
+                    title: watch('title') ?? '',
+                    problem: watch('problem') ?? '',
+                  }}
+                  disabled={isSubmitting}
+                  onSuggested={(suggestions) => {
+                    if (suggestions.title) {
+                      setValue('title', suggestions.title, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    }
+                    if (suggestions.problem) {
+                      setValue('problem', suggestions.problem, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    }
+                  }}
+                />
+              </div>
             </div>
             <Input
               id="feature-title"

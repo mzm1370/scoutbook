@@ -51,6 +51,7 @@ const SECTION_KEYS: Record<AiSuggestSection, string[]> = {
     'developerNotes',
     'qaNotes',
   ],
+  'feature-define-help': ['title', 'problem', 'poNotes'],
   scouting: ['question', 'currentState', 'expected'],
   'rfc-check': ['summary'],
   'implementation-log': ['summary'],
@@ -188,15 +189,28 @@ export class AiService {
       .map((key) => `${key}: ${dto.fields[key]?.trim() || '(empty)'}`)
       .join('\n');
 
-    const system = [
-      'You help a Scoutbook user write short process fields (PO/PM/Developer/QA).',
-      `Return ONLY valid JSON: {"suggestions":{${allowed
-        .map((k) => `"${k}":"..."`)
-        .join(',')}}}`,
-      'Keep each value a short sentence (≤500 chars). Prefer refining current text when present.',
-      'Use peer Features from other projects as examples for tone and specificity.',
-      'Do not write code. Do not invent secrets or credentials.',
-    ].join(' ');
+    const jsonShape = `Return ONLY valid JSON: {"suggestions":{${allowed
+      .map((k) => `"${k}":"..."`)
+      .join(',')}}}`;
+
+    const system =
+      dto.section === 'feature-define-help'
+        ? [
+            'You are a Product Owner coach helping a Scoutbook user who is stuck defining a Feature.',
+            jsonShape,
+            'If title/problem/poNotes are empty or vague, invent a crisp title and one-sentence problem from peer context.',
+            'Prefer outcome language for buyers/users over engineering fluff.',
+            'poNotes: short PO framing (why now, who cares) ≤500 chars; omit fluff if unused.',
+            'Keep each value ≤500 chars. Drafts only — do not write code or invent secrets.',
+            'Use peer Features as tone/examples only — do not copy titles verbatim.',
+          ].join(' ')
+        : [
+            'You help a Scoutbook user write short process fields (PO/PM/Developer/QA).',
+            jsonShape,
+            'Keep each value a short sentence (≤500 chars). Prefer refining current text when present.',
+            'Use peer Features from other projects as examples for tone and specificity.',
+            'Do not write code. Do not invent secrets or credentials.',
+          ].join(' ');
 
     const user = [
       `Section: ${dto.section}`,
@@ -204,12 +218,39 @@ export class AiService {
       'Current fields:',
       current,
       block,
-      'Suggest improved field text for the allowed keys only.',
+      dto.section === 'feature-define-help'
+        ? 'User is stuck — rewrite title/problem/poNotes so a PO can Apply with confidence.'
+        : 'Suggest improved field text for the allowed keys only.',
     ].join('\n');
 
     const raw = await this.xai.completeJson(apiKey, system, user);
     const suggestions = parseFieldSuggestions(raw, allowed);
     return { suggestions, referencesUsed };
+  }
+
+  /**
+   * Repo Scout engineering merge (RFC 0045). Returns null when no Grok key —
+   * caller keeps heuristics-only preview.
+   */
+  async tryCompleteJson(
+    userId: number,
+    system: string,
+    user: string,
+  ): Promise<string | null> {
+    try {
+      const apiKey = await this.decryptUserKey(userId);
+      return await this.xai.completeJson(apiKey, system, user);
+    } catch (error) {
+      if (
+        error instanceof BadRequestException &&
+        /API key not configured|Invalid Grok|non-ASCII/i.test(
+          String(error.message),
+        )
+      ) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   private assertFieldBag(fields: Record<string, string>): void {

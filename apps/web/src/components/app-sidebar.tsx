@@ -110,7 +110,7 @@ const navCategories: NavCategory[] = [
       {
         kind: 'link',
         to: '/import',
-        label: 'Import project',
+        label: 'Repo Scout',
         icon: FolderGit2,
         end: true,
       },

@@ -2177,7 +2177,7 @@ paths:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
       security: &a39
         - access-token: []
-      summary: Analyze a GitHub repo URL into an import preview (no DB write)
+      summary: "Repo Scout: analyze 1–5 GitHub URLs into one import preview (RFC 0045)"
       tags: &a40
         - project-import
   /project-import/apply:
@@ -2212,7 +2212,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
       security: *a39
-      summary: "PO: create Feature + INVESTIGATING scouting from import preview"
+      summary: "PO: create Feature + INVESTIGATING scouting from Repo Scout preview"
       tags: *a40
   /test-inventory:
     get:
@@ -4207,6 +4207,7 @@ components:
           enum:
             - new-feature
             - import-enhance
+            - feature-define-help
             - scouting
             - rfc-check
             - implementation-log
@@ -4323,10 +4324,14 @@ components:
         repoUrl:
           type: string
           example: https://github.com/owner/repo
-          description: GitHub URL or owner/repo
+          description: Single GitHub URL or owner/repo (compat). Prefer repoUrls.
           maxLength: 300
-      required:
-        - repoUrl
+        repoUrls:
+          maxItems: 5
+          description: 1–5 similar GitHub repos as research inputs (RFC 0045)
+          type: array
+          items:
+            type: string
     ProjectImportSuggestionDto:
       type: object
       properties:
@@ -4376,6 +4381,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ProjectImportSuggestionDto"
+        stageDrafts:
+          type: object
+          description: HITL stage drafts echoed back on Apply (RFC 0045)
+          additionalProperties:
+            type: string
       required:
         - projectId
         - repoUrl

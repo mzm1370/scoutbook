@@ -463,6 +463,7 @@ export interface AiApplyScoutingResult {
 export type AiSuggestSection =
   | 'new-feature'
   | 'import-enhance'
+  | 'feature-define-help'
   | 'scouting'
   | 'rfc-check'
   | 'implementation-log';
@@ -470,6 +471,7 @@ export type AiSuggestSection =
 export const AI_SUGGEST_SECTIONS: AiSuggestSection[] = [
   'new-feature',
   'import-enhance',
+  'feature-define-help',
   'scouting',
   'rfc-check',
   'implementation-log',
@@ -504,7 +506,23 @@ export interface ProjectImportSuggestion {
   expected: string;
 }
 
-/** Analyze preview — never persisted until apply (RFC 0042). */
+/** One GitHub source in a Repo Scout preview (RFC 0045). */
+export interface ImportPreviewSource {
+  owner: string;
+  repo: string;
+  repoUrl: string;
+  signals: string[];
+}
+
+/** HITL stage drafts — never auto-saved to panels (RFC 0045). */
+export interface ImportStageDrafts {
+  rfcSummary?: string;
+  uxHappy?: string;
+  testPlanNotes?: string;
+  implementationSummary?: string;
+}
+
+/** Analyze preview — never persisted until apply (RFC 0042 / 0045). */
 export interface ImportPreview {
   owner: string;
   repo: string;
@@ -521,10 +539,18 @@ export interface ImportPreview {
   signals: string[];
   suggestions: ProjectImportSuggestion[];
   usedDocsSyncToken: boolean;
+  /** All analyzed repos (1–5). Primary fields mirror sources[0]. */
+  sources?: ImportPreviewSource[];
+  stageDrafts?: ImportStageDrafts;
+  /** True when SpaceXSI merged engineering drafts into the preview. */
+  aiEnhanced?: boolean;
 }
 
 export interface AnalyzeProjectImportRequest {
-  repoUrl: string;
+  /** Single URL (compat). Prefer repoUrls for multi. */
+  repoUrl?: string;
+  /** 1–5 similar GitHub repos as research inputs (RFC 0045). */
+  repoUrls?: string[];
 }
 
 export interface ApplyProjectImportRequest {
@@ -535,12 +561,15 @@ export interface ApplyProjectImportRequest {
   riskTier?: RiskTier;
   processTrack?: FeatureProcessTrack;
   suggestions: ProjectImportSuggestion[];
+  /** Echoed back for session handoff (not persisted by Apply). */
+  stageDrafts?: ImportStageDrafts;
 }
 
 export interface ApplyProjectImportResult {
   feature: Feature;
   added: number;
   rows: ScoutingEntry[];
+  stageDrafts?: ImportStageDrafts;
 }
 
 /** Result of POST .../scouting/seed (RFC 0024). */

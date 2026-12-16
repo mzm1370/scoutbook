@@ -18,12 +18,16 @@ describe('ProjectImportService (RFC 0042)', () => {
   const scoutingService = {
     create: vi.fn(),
   };
+  const aiService = {
+    tryCompleteJson: vi.fn().mockResolvedValue(null),
+  };
 
   let service: ProjectImportService;
 
   beforeEach(() => {
     vi.clearAllMocks();
     docsSync.tryResolveAccessToken.mockResolvedValue(null);
+    aiService.tryCompleteJson.mockResolvedValue(null);
     github.fetchRepo.mockResolvedValue({
       description: 'Demo',
       default_branch: 'main',
@@ -42,6 +46,7 @@ describe('ProjectImportService (RFC 0042)', () => {
       docsSync as never,
       featuresService as never,
       scoutingService as never,
+      aiService as never,
     );
   });
 
@@ -57,6 +62,30 @@ describe('ProjectImportService (RFC 0042)', () => {
     await expect(service.analyze('not-a-repo')).rejects.toBeInstanceOf(
       BadRequestException,
     );
+  });
+
+  it('analyzeMany merges multiple repos without AI when no key', async () => {
+    github.fetchRepo
+      .mockResolvedValueOnce({
+        description: 'A',
+        default_branch: 'main',
+        language: 'TypeScript',
+        topics: ['auth'],
+      })
+      .mockResolvedValueOnce({
+        description: 'B',
+        default_branch: 'main',
+        language: 'Go',
+        topics: ['api'],
+      });
+    const preview = await service.analyzeMany({
+      repoUrls: ['acme/one', 'acme/two'],
+      userId: 1,
+    });
+    expect(preview.sources?.length).toBe(2);
+    expect(preview.suggestedTitle).toMatch(/similar repos/i);
+    expect(aiService.tryCompleteJson).toHaveBeenCalled();
+    expect(preview.aiEnhanced).toBeFalsy();
   });
 
   it('apply creates Feature, advances to SCOUTING, creates rows', async () => {

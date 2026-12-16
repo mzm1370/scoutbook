@@ -32,6 +32,7 @@ import { FeatureStageHistoryPanel } from '@web/components/feature-stage-history-
 import { FeatureStagePanel } from '@web/components/feature-stage-panel';
 import { FeatureTestingChecklistPanel } from '@web/components/feature-testing-checklist-panel';
 import { PageHeader } from '@web/components/page-header';
+import { RepoScoutDraftsBanner } from '@web/components/repo-scout-drafts-banner';
 import { RiskBadge, StageBadge, TrackBadge } from '@web/components/feature-badges';
 import { featuresApi } from '@web/lib/api';
 import { startEffectAsync } from '@web/lib/effect-async';
@@ -248,6 +249,8 @@ export function FeatureDetailPage() {
               );
             })}
           </nav>
+
+          <RepoScoutDraftsBanner featureId={feature.id} />
 
           <FeatureDetailSection
             id="overview"

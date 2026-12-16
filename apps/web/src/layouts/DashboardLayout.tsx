@@ -12,7 +12,7 @@ function crumbForPath(pathname: string) {
   if (pathname.startsWith('/features/new')) return 'Delivery / New feature';
   if (pathname.match(/^\/features\/\d+/)) return 'Delivery / Feature';
   if (pathname.startsWith('/features')) return 'Delivery / Features';
-  if (pathname.startsWith('/import')) return 'Delivery / Import project';
+  if (pathname.startsWith('/import')) return 'Delivery / Repo Scout';
   if (pathname.startsWith('/board')) return 'Overview / Board';
   if (pathname.startsWith('/lifecycle')) return 'Delivery / Lifecycle';
   if (pathname.startsWith('/graph')) return 'Delivery / Dependency graph';

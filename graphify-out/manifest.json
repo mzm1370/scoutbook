@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "packages/types/src/index.ts": {
-    "mtime": 1796805967.666612,
-    "seen": 1796806092.5773191,
-    "ast_hash": "c07c2fefdd0fe06f804616fc0cb54428",
+    "mtime": 1797341034.4181366,
+    "seen": 1797341074.4040546,
+    "ast_hash": "2d0e7f8645997659a372af25b531b67a",
     "semantic_hash": ""
   },
   "packages/typescript-config/base.json": {
@@ -522,15 +522,15 @@
     "semantic_hash": ""
   },
   "AGENT.md": {
-    "mtime": 1796805955.2735991,
-    "seen": 1796806092.5795238,
-    "ast_hash": "2c5826790fe4382a381ee29994f9ec50",
+    "mtime": 1797340536.326828,
+    "seen": 1797340719.5209055,
+    "ast_hash": "283e0f5443ec3dca254d75ce5334ec1d",
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796805955.2735991,
-    "seen": 1796806092.5795252,
-    "ast_hash": "2c5826790fe4382a381ee29994f9ec50",
+    "mtime": 1797340536.326828,
+    "seen": 1797340719.5209067,
+    "ast_hash": "283e0f5443ec3dca254d75ce5334ec1d",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/app-sidebar.tsx": {
-    "mtime": 1796797937.277898,
-    "seen": 1796797951.8308246,
-    "ast_hash": "42a5c7fecbd1959a8fca64cd92d0d4c1",
+    "mtime": 1797340537.0188148,
+    "seen": 1797340719.5167193,
+    "ast_hash": "78830e6cff0df81fc87dd04372a53774",
     "semantic_hash": ""
   },
   "apps/web/src/components/feature-badges.tsx": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/layouts/DashboardLayout.tsx": {
-    "mtime": 1796797930.638769,
-    "seen": 1796797951.8315246,
-    "ast_hash": "39bca513eed048063b4baf05370514e0",
+    "mtime": 1797340537.9117978,
+    "seen": 1797340719.5175092,
+    "ast_hash": "19066b1b27603a09de5cc84b5e73c582",
     "semantic_hash": ""
   },
   "apps/web/src/lib/api-envelope.ts": {
@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/pages/FeatureDetailPage.tsx": {
-    "mtime": 1796802650.5919156,
-    "seen": 1796802665.4195895,
-    "ast_hash": "60dab541f286001c7a75e8d5f6479626",
+    "mtime": 1797340671.7532396,
+    "seen": 1797340719.5180838,
+    "ast_hash": "bdc7b374f9d9198da3f1eff44dd6db97",
     "semantic_hash": ""
   },
   "apps/web/src/pages/FeaturesPage.tsx": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/pages/NewFeaturePage.tsx": {
-    "mtime": 1796806965.3920295,
-    "seen": 1796806978.6544907,
-    "ast_hash": "7e00e2a137ec3430c990ea38c4f4edf1",
+    "mtime": 1797341046.1766205,
+    "seen": 1797341074.4033628,
+    "ast_hash": "8b58163232c50034b9fb819244c01edc",
     "semantic_hash": ""
   },
   "packages/ui/src/components/ui/avatar.tsx": {
@@ -918,9 +918,9 @@
     "semantic_hash": ""
   },
   "apps/api/openapi/openapi.yaml": {
-    "mtime": 1797062216.174209,
-    "seen": 1797314060.8192735,
-    "ast_hash": "448da21f5586e1f315b758a11040ed76",
+    "mtime": 1797341066.3566983,
+    "seen": 1797341074.4064972,
+    "ast_hash": "c308df9fde93d62329a0b7ec1c77d3a2",
     "semantic_hash": ""
   },
   "docs/api/README.md": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "docs/api/openapi.yaml": {
-    "mtime": 1797062216.174209,
-    "seen": 1797314060.819437,
-    "ast_hash": "448da21f5586e1f315b758a11040ed76",
+    "mtime": 1797341066.355698,
+    "seen": 1797341074.4066648,
+    "ast_hash": "c308df9fde93d62329a0b7ec1c77d3a2",
     "semantic_hash": ""
   },
   "docs/features/feature-record/scouting.md": {
@@ -2484,15 +2484,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/ai/ai.service.spec.ts": {
-    "mtime": 1796806021.750181,
-    "seen": 1796806092.5681372,
-    "ast_hash": "f1ade7c4ba19df3489e1a538a5150b69",
+    "mtime": 1797341042.8971465,
+    "seen": 1797341074.3874,
+    "ast_hash": "8509ca7fbba8a6a074bc0b55713b6964",
     "semantic_hash": ""
   },
   "apps/api/src/ai/ai.service.ts": {
-    "mtime": 1796805998.2016432,
-    "seen": 1796806092.5681388,
-    "ast_hash": "f2f5e526ba97e76041a09fadb9b9df8c",
+    "mtime": 1797341039.2729626,
+    "seen": 1797341074.3874025,
+    "ast_hash": "d33afb0871f46cb93a59e1b9a0142540",
     "semantic_hash": ""
   },
   "apps/api/src/ai/dto/ai-connection-response.dto.ts": {
@@ -2556,15 +2556,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/project-import/dto/analyze-project-import.dto.ts": {
-    "mtime": 1796796630.8492026,
-    "seen": 1796796689.5113542,
-    "ast_hash": "c989a5f68131b95923a8869a033680a3",
+    "mtime": 1797340609.2189002,
+    "seen": 1797340719.5155182,
+    "ast_hash": "525dffe7bb183e5498d1e7b2e25093bb",
     "semantic_hash": ""
   },
   "apps/api/src/project-import/dto/apply-project-import.dto.ts": {
-    "mtime": 1796800179.6011043,
-    "seen": 1796800355.3327491,
-    "ast_hash": "82ada05f819175dccd8adb18b114a0a7",
+    "mtime": 1797340582.197125,
+    "seen": 1797340719.5155206,
+    "ast_hash": "6c8674ecbdd82b3fdfdc32a4e4fcfee7",
     "semantic_hash": ""
   },
   "apps/api/src/project-import/github-read.client.ts": {
@@ -2586,33 +2586,33 @@
     "semantic_hash": ""
   },
   "apps/api/src/project-import/project-import.controller.ts": {
-    "mtime": 1796796637.727183,
-    "seen": 1796796689.511361,
-    "ast_hash": "3de83d4e0b3201219e10e4d29bb3bc6f",
+    "mtime": 1797340614.5523329,
+    "seen": 1797340719.5156345,
+    "ast_hash": "8145788e18199e30541b1cb47af5a24d",
     "semantic_hash": ""
   },
   "apps/api/src/project-import/project-import.module.ts": {
-    "mtime": 1796796638.5871809,
-    "seen": 1796796689.5113618,
-    "ast_hash": "df870c2059b0629940270d792a370dad",
+    "mtime": 1797340617.1811175,
+    "seen": 1797340719.5156357,
+    "ast_hash": "c9067172277a173b2716c62a6a897b86",
     "semantic_hash": ""
   },
   "apps/api/src/project-import/project-import.service.spec.ts": {
-    "mtime": 1796800204.0793118,
-    "seen": 1796800355.3329308,
-    "ast_hash": "637c7bf4e78402cf9f2cdef16a26bdf9",
+    "mtime": 1797340622.8769107,
+    "seen": 1797340719.5156372,
+    "ast_hash": "256d9e0bedb684820bc1626c20b8f747",
     "semantic_hash": ""
   },
   "apps/api/src/project-import/project-import.service.ts": {
-    "mtime": 1796800180.000103,
-    "seen": 1796800355.332932,
-    "ast_hash": "28b430c8d2184b6dab3b5895912045b8",
+    "mtime": 1797340603.434913,
+    "seen": 1797340719.5156386,
+    "ast_hash": "b85674984a3dcf57236a3a05b83e5606",
     "semantic_hash": ""
   },
   "apps/web/src/pages/ProjectImportPage.tsx": {
-    "mtime": 1796806935.691176,
-    "seen": 1796806978.6544921,
-    "ast_hash": "975148bed7336ec01a053f8a450c5a0b",
+    "mtime": 1797341048.0280485,
+    "seen": 1797341074.4033647,
+    "ast_hash": "6413c35dd87888dcefb61542fe6c37af",
     "semantic_hash": ""
   },
   "docs/rfcs/0042-similar-project-import.md": {
@@ -2706,9 +2706,9 @@
     "semantic_hash": ""
   },
   "docs/rfcs/0044-cross-project-ai-suggest.md": {
-    "mtime": 1796806065.4694839,
-    "seen": 1796806092.582966,
-    "ast_hash": "4c73d0b57a8d0b69d3b1a82772d21434",
+    "mtime": 1797341033.4296849,
+    "seen": 1797341074.4099023,
+    "ast_hash": "a072ccc7b565f63d9a44c261a9e552e2",
     "semantic_hash": ""
   },
   ".agents/skills/scoutbook-responsive/SKILL.md": {
@@ -2721,6 +2721,42 @@
     "mtime": 1797314051.8713887,
     "seen": 1797314060.8191113,
     "ast_hash": "91554cdce0a84e194c378bcb8246575a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/project-import/repo-scout-ai.spec.ts": {
+    "mtime": 1797340632.1289284,
+    "seen": 1797340719.5156407,
+    "ast_hash": "b0a1e9b2db7a2a9d3cc0618e79ff74dc",
+    "semantic_hash": ""
+  },
+  "apps/api/src/project-import/repo-scout-ai.ts": {
+    "mtime": 1797340569.8491874,
+    "seen": 1797340719.5156422,
+    "ast_hash": "e05ae86a701f5d691f9c192ac2b26dc4",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/repo-scout-drafts-banner.tsx": {
+    "mtime": 1797340641.7369673,
+    "seen": 1797340719.5175076,
+    "ast_hash": "cd9fc2b2b6d21afc9caeff860d935886",
+    "semantic_hash": ""
+  },
+  "apps/web/src/lib/repo-scout-drafts.ts": {
+    "mtime": 1797340637.2348995,
+    "seen": 1797340719.5179145,
+    "ast_hash": "db00fc66977606d00dedf8bf075b6d6c",
+    "semantic_hash": ""
+  },
+  "docs/features/repo-scout/scouting.md": {
+    "mtime": 1797341033.670493,
+    "seen": 1797341074.4078019,
+    "ast_hash": "70528bac842938b11da2f1fa543deab5",
+    "semantic_hash": ""
+  },
+  "docs/rfcs/0045-repo-scout.md": {
+    "mtime": 1797340668.0289621,
+    "seen": 1797340719.5245907,
+    "ast_hash": "1be456f5331d7cbbd705ea5e02265ee1",
     "semantic_hash": ""
   }
 }
