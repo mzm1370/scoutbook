@@ -1,14 +1,17 @@
-import { IsEmail, IsIn, IsNotEmpty, MinLength } from 'class-validator';
-import type { UserRole } from '@scoutbook/types';
+import { IsEmail, IsIn, MinLength } from 'class-validator';
+import {
+  REGISTERABLE_ROLES,
+  type RegisterableRole,
+} from '@scoutbook/types';
 
+/** Legacy users DTO — prefer auth/dto/register.dto.ts. */
 export class RegisterDto {
-    @IsEmail()
-    email: string;
+  @IsEmail()
+  email!: string;
 
-    @MinLength(8)
-    password: string;
+  @MinLength(8)
+  password!: string;
 
-    @IsNotEmpty()
-    @IsIn(['PO', 'PM', 'DEVELOPER', 'QA', 'DESIGNER', 'TECH_LEAD'])
-    role: UserRole;
+  @IsIn([...REGISTERABLE_ROLES])
+  role!: RegisterableRole;
 }

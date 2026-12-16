@@ -67,7 +67,7 @@ export function AiFieldSuggestButton({
         size="sm"
         className={className ?? 'h-7 shrink-0 px-2 text-xs'}
       >
-        <Link to="/settings">Add project</Link>
+        <Link to="/">No project</Link>
       </Button>
     );
   }

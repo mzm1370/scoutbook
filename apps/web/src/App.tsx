@@ -15,10 +15,12 @@ import { KanbanBoardPage } from '@web/pages/KanbanBoardPage';
 import { LifecyclePage } from '@web/pages/LifecyclePage';
 import { LoginPage } from '@web/pages/LoginPage';
 import { NewFeaturePage } from '@web/pages/NewFeaturePage';
+import { AiSettingsPage } from '@web/pages/AiSettingsPage';
 import { ProjectImportPage } from '@web/pages/ProjectImportPage';
 import { RegisterPage } from '@web/pages/RegisterPage';
 import { SettingsPage } from '@web/pages/SettingsPage';
 import { TestInventoryPage } from '@web/pages/TestInventoryPage';
+import { UsersPage } from '@web/pages/UsersPage';
 
 export default function App() {
   return (
@@ -42,7 +44,9 @@ export default function App() {
                   <Route path="/ambiguity" element={<AmbiguityTrackingPage />} />
                   <Route path="/inventory" element={<TestInventoryPage />} />
                   <Route path="/import" element={<ProjectImportPage />} />
+                  <Route path="/users" element={<UsersPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/settings/ai" element={<AiSettingsPage />} />
                 </Route>
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />

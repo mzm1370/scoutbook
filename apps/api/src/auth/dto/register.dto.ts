@@ -1,6 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsIn, MinLength } from 'class-validator';
-import type { UserRole } from '@scoutbook/types';
+import {
+  REGISTERABLE_ROLES,
+  type RegisterableRole,
+} from '@scoutbook/types';
 
 export class RegisterDto {
   @ApiProperty({
@@ -19,9 +22,9 @@ export class RegisterDto {
   password!: string;
 
   @ApiProperty({
-    enum: ['PO', 'PM', 'DEVELOPER', 'QA', 'DESIGNER', 'TECH_LEAD'],
+    enum: REGISTERABLE_ROLES,
     example: 'DEVELOPER',
   })
-  @IsIn(['PO', 'PM', 'DEVELOPER', 'QA', 'DESIGNER', 'TECH_LEAD'])
-  role!: UserRole;
+  @IsIn([...REGISTERABLE_ROLES])
+  role!: RegisterableRole;
 }

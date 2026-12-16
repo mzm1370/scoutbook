@@ -10,9 +10,16 @@ export const PROCESS_TRACK_LABELS: Record<'LIGHT' | 'RFC', string> = {
 };
 
 export const ROLE_LABELS: Record<
-  'PO' | 'PM' | 'DEVELOPER' | 'QA' | 'DESIGNER' | 'TECH_LEAD',
+  | 'ADMIN'
+  | 'PO'
+  | 'PM'
+  | 'DEVELOPER'
+  | 'QA'
+  | 'DESIGNER'
+  | 'TECH_LEAD',
   string
 > = {
+  ADMIN: 'Admin',
   PO: 'Product Owner',
   PM: 'Product Manager',
   DEVELOPER: 'Developer',

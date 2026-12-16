@@ -2,7 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { USER_ROLES, type UserRole } from '@scoutbook/types';
+import {
+  REGISTERABLE_ROLES,
+  type RegisterableRole,
+} from '@scoutbook/types';
 import { z } from 'zod';
 import { Button } from '@scoutbook/ui/components/button';
 import {
@@ -65,7 +68,13 @@ export function RegisterPage() {
   async function onSubmit(values: RegisterFormValues) {
     try {
       await register(values);
-      navigate('/', { replace: true });
+      void navigate('/login', {
+        replace: true,
+        state: {
+          registered: true,
+          message: 'Awaiting admin approval. An Admin must Activate your account before you can sign in.',
+        },
+      });
     } catch {
       // Toast shown by HTTP interceptor
     }
@@ -82,7 +91,7 @@ export function RegisterPage() {
             Create account
           </CardTitle>
           <CardDescription>
-            Pick your role and go — no long forms.
+            Pick your role — an Admin must confirm before you can sign in.
           </CardDescription>
         </CardHeader>
 
@@ -134,7 +143,7 @@ export function RegisterPage() {
                     <Select
                       value={field.value}
                       onValueChange={(value) =>
-                        field.onChange(value as UserRole)
+                        field.onChange(value as RegisterableRole)
                       }
                       disabled={isSubmitting}
                     >
@@ -145,7 +154,7 @@ export function RegisterPage() {
                         <SelectValue placeholder="Your role" />
                       </SelectTrigger>
                       <SelectContent>
-                        {USER_ROLES.map((role) => (
+                        {REGISTERABLE_ROLES.map((role) => (
                           <SelectItem key={role} value={role}>
                             {ROLE_LABELS[role]}
                           </SelectItem>
@@ -154,37 +163,27 @@ export function RegisterPage() {
                     </Select>
                   )}
                 />
-                <FieldDescription>
-                  PO · PM · Developer · QA — one team.
-                </FieldDescription>
                 <FieldError errors={[errors.role]} />
               </Field>
             </FieldGroup>
           </form>
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-4 border-t-0 bg-transparent pt-0">
+        <CardFooter className="flex flex-col gap-3">
           <Button
             type="submit"
             form="register-form"
-            className="min-h-11 w-full touch-manipulation"
+            className="min-h-11 w-full"
             disabled={isSubmitting}
           >
             {isSubmitting ? (
-              <>
-                <Loader2 className="animate-spin" aria-hidden />
-                Creating…
-              </>
-            ) : (
-              'Create account'
-            )}
+              <Loader2 className="size-4 animate-spin" />
+            ) : null}
+            Create account
           </Button>
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{' '}
-            <Link
-              to="/login"
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
+            <Link to="/login" className="underline underline-offset-2">
               Sign in
             </Link>
           </p>

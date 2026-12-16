@@ -92,11 +92,14 @@ Board: `/board` — 8-stage Kanban (RFC 0011).
   scouting; optional engineering AI merge + HITL stage drafts (RFC 0042 / 0045);
   Apply requires `projectId` (RFC 0043)
 - Projects (multi-repo): `GET|POST /projects`, `GET|PATCH|DELETE /projects/:id`,
-  `POST /projects/:id/sync` (**PO** manage) — Features require `projectId`;
-  list/board/graph filter by active project (RFC 0043)
+  `POST /projects/:id/sync` (**ADMIN** manage — RFC 0046) — Features require
+  `projectId`; list/board/graph filter by active project (RFC 0043)
+- Users (admin): `GET /users`, `PATCH /users/:id/status` (**ADMIN**) — pending
+  register → activate (RFC 0046); seed `admin@scoutbook.local` / `admin123`
 - Web routes: `/features`, `/features/new`, `/features/:id`, `/board`, `/decisions`,
-  `/ambiguity`, `/inventory`, `/import` (Repo Scout), `/settings` (Projects + AI key)
-- RFCs: `0002`–`0012`, `0018`–`0045`
+  `/ambiguity`, `/inventory`, `/import` (Repo Scout), `/settings` (**ADMIN**),
+  `/settings/ai` (personal AI key), `/users` (**ADMIN**)
+- RFCs: `0002`–`0012`, `0018`–`0046`
 
 ## Import aliases
 
@@ -174,8 +177,9 @@ interceptor/filter. New web features should call `authApi` / `featuresApi`
 2. **Charter bounds.** Respect MVP in / out of scope in RFC 0000. Do not add
    OAuth, multi-org, refresh tokens, video/chat, or direct-to-main GitHub sync
    without a new RFC.
-3. **Auth contract.** Follow [docs/rfcs/0001-authentication.md](docs/rfcs/0001-authentication.md).
-   Never return `passwordHash`. Login failures use `"Invalid credentials"`.
+3. **Auth contract.** Follow [docs/rfcs/0001-authentication.md](docs/rfcs/0001-authentication.md)
+   and [0046](docs/rfcs/0046-admin-pending-users.md). Never return `passwordHash`.
+   Wrong password: `"Invalid credentials"`; pending: `"Account pending approval"`.
 4. **Secrets.** Never commit `.env`, tokens, or API keys. Ship `.env.example`
    only. Docs sync supports PAT or GitHub App installation tokens (RFC 0031).
    AI keys are per-user, encrypted at rest (RFC 0041); never return plaintext.
@@ -237,10 +241,12 @@ process.
 
 ## Roles (v1)
 
-`PO | PM | DEVELOPER | QA | DESIGNER | TECH_LEAD` — identity + role on the
-user/JWT (RFC 0025). CASL abilities: [RFC 0019](docs/rfcs/0019-casl-permissions.md)
-(+ RFC 0025 for Designer / Tech Lead). RACI manage = PO/PM/TECH_LEAD.
-Per-step RACI letter ACL: [RFC 0026](docs/rfcs/0026-raci-letter-acl.md).
+`ADMIN | PO | PM | DEVELOPER | QA | DESIGNER | TECH_LEAD` — identity + role on
+the user/JWT (RFC 0025 / 0046). `ADMIN` is seeded, not self-registerable;
+Settings + user activate/deactivate are Admin-only. CASL:
+[RFC 0019](docs/rfcs/0019-casl-permissions.md) (+ 0025, 0046). RACI manage =
+PO/PM/TECH_LEAD. Per-step RACI letter ACL:
+[RFC 0026](docs/rfcs/0026-raci-letter-acl.md).
 
 ## Environment (API)
 

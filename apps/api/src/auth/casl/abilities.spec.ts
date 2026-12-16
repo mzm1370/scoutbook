@@ -2,16 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { defineAbilitiesFor } from '@scoutbook/types';
 
 describe('defineAbilitiesFor (RFC 0019)', () => {
-  it('PO can create Feature, manage Raci, manage DocsSync, advance', () => {
+  it('PO can create Feature, manage Raci, advance — not DocsSync/Project (RFC 0046)', () => {
     const ability = defineAbilitiesFor('PO');
     expect(ability.can('create', 'Feature')).toBe(true);
     expect(ability.can('advance', 'Feature')).toBe(true);
     expect(ability.can('update', 'Feature')).toBe(true);
     expect(ability.can('manage', 'Raci')).toBe(true);
-    expect(ability.can('manage', 'DocsSync')).toBe(true);
+    expect(ability.can('manage', 'DocsSync')).toBe(false);
+    expect(ability.can('manage', 'Project')).toBe(false);
     expect(ability.can('accept', 'RfcCheck')).toBe(true);
     expect(ability.can('manage', 'FeatureRelation')).toBe(true);
     expect(ability.can('manage', 'TestInventory')).toBe(true);
+  });
+
+  it('ADMIN manages Project, DocsSync, and User (RFC 0046)', () => {
+    const ability = defineAbilitiesFor('ADMIN');
+    expect(ability.can('manage', 'Project')).toBe(true);
+    expect(ability.can('manage', 'DocsSync')).toBe(true);
+    expect(ability.can('manage', 'User')).toBe(true);
+    expect(ability.can('create', 'Feature')).toBe(false);
   });
 
   it('PM can advance and manage Raci but not create Feature or DocsSync', () => {

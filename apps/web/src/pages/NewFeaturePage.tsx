@@ -86,16 +86,16 @@ export function NewFeaturePage() {
       <>
         <PageHeader
           title="New Feature"
-          description="Add a project in Settings before creating Features."
+          description="Ask an Admin to add a project before creating Features."
           actions={
             <Button asChild variant="outline">
-              <Link to="/settings">Go to Settings</Link>
+              <Link to="/">Back home</Link>
             </Button>
           }
         />
         <p className="text-sm text-muted-foreground">
-          Features belong to a Project (multi-repo). Create one under Settings →
-          Projects.
+          Features belong to a Project (multi-repo). An Admin creates projects
+          under Settings.
         </p>
       </>
     );

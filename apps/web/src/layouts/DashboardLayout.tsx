@@ -19,6 +19,8 @@ function crumbForPath(pathname: string) {
   if (pathname.startsWith('/decisions')) return 'Process / Decisions needed';
   if (pathname.startsWith('/ambiguity')) return 'Process / Ambiguity tracking';
   if (pathname.startsWith('/inventory')) return 'Quality / Test inventory';
+  if (pathname.startsWith('/users')) return 'System / Users';
+  if (pathname.startsWith('/settings/ai')) return 'Account / AI key';
   if (pathname.startsWith('/settings')) return 'System / Settings';
   return 'Workspace';
 }

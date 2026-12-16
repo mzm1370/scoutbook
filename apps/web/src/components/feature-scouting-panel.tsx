@@ -313,9 +313,9 @@ export function FeatureScoutingPanel({
       <CardContent className="grid gap-6">
         {needAiKey ? (
           <p className="text-sm text-muted-foreground">
-            Save a SpaceXSI (xAI) API key in{' '}
-            <Link to="/settings" className="underline underline-offset-2">
-              Settings
+            Save a SpaceXSI (xAI) API key under{' '}
+            <Link to="/settings/ai" className="underline underline-offset-2">
+              AI key
             </Link>{' '}
             first.
           </p>

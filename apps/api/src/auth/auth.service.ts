@@ -28,6 +28,7 @@ export class AuthService {
       email: dto.email,
       passwordHash,
       role: dto.role,
+      status: 'PENDING',
     });
 
     return this.toAuthUser(user);
@@ -44,6 +45,10 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    if (user.status !== 'ACTIVE') {
+      throw new UnauthorizedException('Account pending approval');
+    }
+
     const authUser = this.toAuthUser(user);
     const accessToken = await this.jwtService.signAsync({
       sub: authUser.id,
@@ -58,6 +63,9 @@ export class AuthService {
     const user = await this.usersService.findById(userId);
     if (!user) {
       throw new UnauthorizedException('Invalid or expired token');
+    }
+    if (user.status !== 'ACTIVE') {
+      throw new UnauthorizedException('Account pending approval');
     }
     return this.toAuthUser(user);
   }

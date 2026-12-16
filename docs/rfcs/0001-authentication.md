@@ -22,8 +22,8 @@ expire in 1 hour; the client re-authenticates on expiry.
 
 | In scope | Out of scope (v1) |
 |---|---|
-| Register with email, password (≥8), role | OAuth / SSO / GitHub login |
-| Login → JWT access token | Refresh tokens / sliding sessions |
+| Register with email, password (≥8), role (not ADMIN) | OAuth / SSO / GitHub login |
+| Login → JWT access token (password ≥8; ACTIVE only — RFC 0046) | Refresh tokens / sliding sessions |
 | Global JWT guard; `@Public()` for auth routes | Multi-org / workspace membership |
 | `GET /auth/me` for session restore | Email verification / password reset |
 | Shared types in `@scoutbook/types` | Role-based endpoint ACL beyond identity |

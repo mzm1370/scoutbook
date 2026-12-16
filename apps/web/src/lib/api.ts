@@ -46,8 +46,16 @@ import type {
   FeatureUxDesign,
   LoginRequest,
   LoginResponse,
+  BulkDeleteUsersRequest,
+  BulkDeleteUsersResult,
+  ChangeUserPasswordRequest,
+  ListUsersQuery,
+  ManagedUser,
+  PaginatedUsers,
   RaciAssignment,
   RegisterRequest,
+  UpdateManagedUserRequest,
+  UpdateUserStatusRequest,
   ReplaceFeatureRaciRequest,
   ScoutingEntry,
   UpdateFeatureBugTriageRequest,
@@ -66,7 +74,7 @@ import { httpClient } from '@web/lib/http-client';
 
 export { ApiError } from '@web/lib/api-error';
 export { HttpClient, httpClient } from '@web/lib/http-client';
-export { notifySuccess } from '@web/lib/http-interceptor';
+export { notifyError, notifySuccess } from '@web/lib/http-interceptor';
 
 export const authApi = {
   register(payload: RegisterRequest) {
@@ -79,6 +87,55 @@ export const authApi = {
 
   me(token: string) {
     return httpClient.get<AuthUser>('/auth/me', token, { silent: true });
+  },
+};
+
+export const usersApi = {
+  list(token: string, query: ListUsersQuery = {}) {
+    const params = new URLSearchParams();
+    if (query.page != null) params.set('page', String(query.page));
+    if (query.pageSize != null) params.set('pageSize', String(query.pageSize));
+    const qs = params.toString();
+    return httpClient.get<PaginatedUsers>(
+      `/users${qs ? `?${qs}` : ''}`,
+      token,
+    );
+  },
+
+  updateStatus(token: string, id: number, payload: UpdateUserStatusRequest) {
+    return httpClient.patch<ManagedUser>(
+      `/users/${id}/status`,
+      payload,
+      token,
+    );
+  },
+
+  update(token: string, id: number, payload: UpdateManagedUserRequest) {
+    return httpClient.patch<ManagedUser>(`/users/${id}`, payload, token);
+  },
+
+  changePassword(
+    token: string,
+    id: number,
+    payload: ChangeUserPasswordRequest,
+  ) {
+    return httpClient.patch<ManagedUser>(
+      `/users/${id}/password`,
+      payload,
+      token,
+    );
+  },
+
+  remove(token: string, id: number) {
+    return httpClient.delete<void>(`/users/${id}`, token);
+  },
+
+  bulkDelete(token: string, payload: BulkDeleteUsersRequest) {
+    return httpClient.post<BulkDeleteUsersResult>(
+      '/users/bulk-delete',
+      payload,
+      token,
+    );
   },
 };
 

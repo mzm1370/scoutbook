@@ -5,6 +5,7 @@ import {
 } from '@casl/ability';
 
 export type UserRole =
+  | 'ADMIN'
   | 'PO'
   | 'PM'
   | 'DEVELOPER'
@@ -13,12 +14,32 @@ export type UserRole =
   | 'TECH_LEAD';
 
 export const USER_ROLES: UserRole[] = [
+  'ADMIN',
   'PO',
   'PM',
   'DEVELOPER',
   'QA',
   'DESIGNER',
   'TECH_LEAD',
+];
+
+/** Roles allowed on public register (RFC 0046 — not ADMIN). */
+export const REGISTERABLE_ROLES = [
+  'PO',
+  'PM',
+  'DEVELOPER',
+  'QA',
+  'DESIGNER',
+  'TECH_LEAD',
+] as const satisfies readonly UserRole[];
+
+export type RegisterableRole = (typeof REGISTERABLE_ROLES)[number];
+
+export type UserAccountStatus = 'PENDING' | 'ACTIVE';
+
+export const USER_ACCOUNT_STATUSES: UserAccountStatus[] = [
+  'PENDING',
+  'ACTIVE',
 ];
 
 /** CASL subjects for Scoutbook v1 (RFC 0019). */
@@ -37,6 +58,7 @@ export type AppSubject =
   | 'DocsSync'
   | 'Project'
   | 'TestInventory'
+  | 'User'
   | 'UxDesign'
   | 'TestPlan'
   | 'TestHealth'
@@ -94,8 +116,12 @@ export function defineAbilitiesFor(role: UserRole): AppAbility {
 
   if (role === 'PO') {
     can('create', 'Feature');
+  }
+
+  if (role === 'ADMIN') {
     can('manage', 'DocsSync');
     can('manage', 'Project');
+    can('manage', 'User');
   }
 
   return build();
@@ -107,6 +133,57 @@ export interface AuthUser {
   role: UserRole;
 }
 
+/** Admin user list row (RFC 0046) — never includes passwordHash. */
+export interface ManagedUser {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+  status: UserAccountStatus;
+  createdAt: string;
+}
+
+export interface ListUsersQuery {
+  /** 1-based page (default 1). */
+  page?: number;
+  /** Page size 1–100 (default 10). */
+  pageSize?: number;
+}
+
+export interface PaginatedUsers {
+  items: ManagedUser[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface UpdateUserStatusRequest {
+  status: UserAccountStatus;
+}
+
+export interface UpdateManagedUserRequest {
+  name?: string;
+  email?: string;
+  role?: UserRole;
+}
+
+/** Admin change password (RFC 0046) — never returned in responses. */
+export interface ChangeUserPasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+export interface BulkDeleteUsersRequest {
+  ids: number[];
+}
+
+export interface BulkDeleteUsersResult {
+  deleted: number;
+  skipped: number;
+}
+
 export interface LoginResponse {
   accessToken: string;
   user: AuthUser;
@@ -115,7 +192,7 @@ export interface LoginResponse {
 export interface RegisterRequest {
   email: string;
   password: string;
-  role: UserRole;
+  role: RegisterableRole;
 }
 
 export interface LoginRequest {
@@ -1175,6 +1252,8 @@ export function raciValueForRole(
       return row.designerValue;
     case 'TECH_LEAD':
       return row.techLeadValue;
+    case 'ADMIN':
+      return '';
   }
 }
 

@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@scoutbook/ui/components/select';
+import { useAbility } from '@web/auth/AbilityContext';
 import { useProject } from '@web/projects/ProjectContext';
 
 /** True on `/features/:id` detail (not list or `/features/new`). */
@@ -25,6 +26,8 @@ function useOnFeatureDetail(): boolean {
 export function ProjectSwitcher() {
   const { projects, activeProjectId, activeProject, setActiveProjectId, loading } =
     useProject();
+  const ability = useAbility();
+  const canManageProjects = ability.can('manage', 'Project');
   const locked = useOnFeatureDetail();
 
   if (loading && projects.length === 0) {
@@ -36,13 +39,20 @@ export function ProjectSwitcher() {
   }
 
   if (projects.length === 0) {
+    if (canManageProjects) {
+      return (
+        <Link
+          to="/settings"
+          className="hidden max-w-[10rem] truncate text-xs text-muted-foreground underline-offset-4 hover:underline sm:inline"
+        >
+          Add a project
+        </Link>
+      );
+    }
     return (
-      <Link
-        to="/settings"
-        className="hidden max-w-[10rem] truncate text-xs text-muted-foreground underline-offset-4 hover:underline sm:inline"
-      >
-        Add a project
-      </Link>
+      <span className="hidden max-w-[12rem] truncate text-xs text-muted-foreground sm:inline">
+        Ask Admin for a project
+      </span>
     );
   }
 

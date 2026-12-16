@@ -71,14 +71,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(async (payload: RegisterRequest) => {
+    // Pending until Admin activates — do not auto-login (RFC 0046).
     await authApi.register(payload);
-    const result = await authApi.login({
-      email: payload.email,
-      password: payload.password,
-    });
-    localStorage.setItem(TOKEN_KEY, result.accessToken);
-    setToken(result.accessToken);
-    setUser(result.user);
   }, []);
 
   return (

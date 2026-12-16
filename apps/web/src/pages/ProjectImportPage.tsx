@@ -147,12 +147,12 @@ export function ProjectImportPage() {
         description={
           activeProject
             ? `Research 1–5 similar GitHub repos into one Feature in “${activeProject.name}”. AI strengthens engineering notes when a Grok key is saved.`
-            : 'Select or add a Settings project first, then paste similar GitHub repos.'
+            : 'Select an active project (Admin adds projects in Settings), then paste similar GitHub repos.'
         }
         actions={
           activeProjectId == null ? (
             <Button asChild variant="outline" size="sm">
-              <Link to="/settings">Go to Settings</Link>
+              <Link to="/">Back home</Link>
             </Button>
           ) : null
         }
@@ -249,7 +249,7 @@ export function ProjectImportPage() {
                 <CardDescription>
                   {preview.aiEnhanced
                     ? 'Merged with engineering AI'
-                    : 'Heuristics only (add a Grok key in Settings for AI)'}
+                    : 'Heuristics only (add a Grok key under AI key for AI)'}
                   {preview.usedDocsSyncToken
                     ? ' · used Docs Sync token'
                     : ' · public / unauthenticated'}

@@ -2,9 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Settings2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Navigate } from 'react-router-dom';
 import {
   DOCS_SYNC_AUTH_MODES,
-  type AiConnection,
   type CreateProjectRequest,
   type DocsSyncAuthMode,
   type Project,
@@ -37,8 +37,9 @@ import {
 import { Textarea } from '@scoutbook/ui/components/textarea';
 import { useAbility } from '@web/auth/AbilityContext';
 import { useAuth } from '@web/auth/AuthContext';
+import { ConfirmDialog } from '@web/components/confirm-dialog';
 import { PageHeader } from '@web/components/page-header';
-import { aiApi, notifySuccess, projectsApi } from '@web/lib/api';
+import { notifySuccess, projectsApi } from '@web/lib/api';
 import { startEffectAsync } from '@web/lib/effect-async';
 import { useProject } from '@web/projects/ProjectContext';
 
@@ -68,16 +69,6 @@ const schema = z
 
 type FormValues = z.infer<typeof schema>;
 
-const aiKeySchema = z.object({
-  apiKey: z
-    .string()
-    .trim()
-    .min(8, { error: 'API key must be at least 8 characters' })
-    .max(500),
-});
-
-type AiKeyFormValues = z.infer<typeof aiKeySchema>;
-
 const AUTH_MODE_LABELS: Record<DocsSyncAuthMode, string> = {
   PAT: 'Fine-grained PAT',
   GITHUB_APP: 'GitHub App (short-lived token)',
@@ -86,16 +77,15 @@ const AUTH_MODE_LABELS: Record<DocsSyncAuthMode, string> = {
 export function SettingsPage() {
   const { token } = useAuth();
   const ability = useAbility();
-  const isPo = ability.can('manage', 'Project');
-  const canManageAi = ability.can('manage', 'AiConnection');
+  const canManageProjects = ability.can('manage', 'Project');
   const { refreshProjects } = useProject();
   const [projects, setProjects] = useState<Project[]>([]);
   const [editing, setEditing] = useState<Project | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [aiConnection, setAiConnection] = useState<AiConnection | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncingId, setSyncingId] = useState<number | null>(null);
   const [removingId, setRemovingId] = useState<number | null>(null);
+  const [pendingRemove, setPendingRemove] = useState<Project | null>(null);
 
   const {
     register,
@@ -120,40 +110,20 @@ export function SettingsPage() {
 
   const authMode = useWatch({ control, name: 'authMode' });
 
-  const {
-    register: registerAi,
-    handleSubmit: handleSubmitAi,
-    reset: resetAi,
-    formState: { errors: aiErrors, isSubmitting: aiSubmitting },
-  } = useForm<AiKeyFormValues>({
-    resolver: zodResolver(aiKeySchema),
-    defaultValues: { apiKey: '' },
-    mode: 'onTouched',
-  });
-
   useEffect(() => {
-    if (!token) return;
+    if (!token || !canManageProjects) return;
     return startEffectAsync(async (ctl) => {
       setLoading(true);
       try {
-        const [rows, aiStatus] = await Promise.all([
-          projectsApi.list(token),
-          aiApi.getConnection(token),
-        ]);
-        if (!ctl.cancelled) {
-          setProjects(rows);
-          setAiConnection(aiStatus);
-        }
+        const rows = await projectsApi.list(token);
+        if (!ctl.cancelled) setProjects(rows);
       } catch {
-        if (!ctl.cancelled) {
-          setProjects([]);
-          setAiConnection(null);
-        }
+        if (!ctl.cancelled) setProjects([]);
       } finally {
         if (!ctl.cancelled) setLoading(false);
       }
     });
-  }, [token]);
+  }, [token, canManageProjects]);
 
   function openCreate() {
     setEditing(null);
@@ -184,7 +154,7 @@ export function SettingsPage() {
   }
 
   async function onSave(values: FormValues) {
-    if (!token || !isPo) return;
+    if (!token || !canManageProjects) return;
     const sameMode = editing?.authMode === values.authMode;
     const hasCreds = Boolean(editing?.hasToken && sameMode);
 
@@ -280,7 +250,7 @@ export function SettingsPage() {
   }
 
   async function onSync(project: Project) {
-    if (!token || !isPo) return;
+    if (!token || !canManageProjects) return;
     setSyncingId(project.id);
     try {
       const result = await projectsApi.sync(token, project.id);
@@ -295,18 +265,21 @@ export function SettingsPage() {
     }
   }
 
-  async function onRemove(project: Project) {
-    if (!token || !isPo) return;
-    const ok = window.confirm(
-      `Remove project “${project.name}”? This cannot be undone.\n\nBlocked if Features still belong to this project — move or delete those Features first.`,
-    );
-    if (!ok) return;
+  function requestRemove(project: Project) {
+    if (!canManageProjects) return;
+    setPendingRemove(project);
+  }
+
+  async function confirmRemove() {
+    if (!token || !canManageProjects || !pendingRemove) return;
+    const project = pendingRemove;
     setRemovingId(project.id);
     try {
       const rows = await projectsApi.remove(token, project.id);
       setProjects(rows);
       await refreshProjects();
       notifySuccess('Project removed');
+      setPendingRemove(null);
       if (editing?.id === project.id) {
         setShowForm(false);
         setEditing(null);
@@ -318,37 +291,15 @@ export function SettingsPage() {
     }
   }
 
-  async function onSaveAi(values: AiKeyFormValues) {
-    if (!token || !canManageAi) return;
-    try {
-      const status = await aiApi.upsertConnection(token, {
-        apiKey: values.apiKey,
-      });
-      setAiConnection(status);
-      resetAi({ apiKey: '' });
-      notifySuccess('AI API key saved');
-    } catch {
-      // toast
-    }
-  }
-
-  async function onClearAi() {
-    if (!token || !canManageAi) return;
-    try {
-      const status = await aiApi.deleteConnection(token);
-      setAiConnection(status);
-      resetAi({ apiKey: '' });
-      notifySuccess('AI API key removed');
-    } catch {
-      // toast
-    }
+  if (!canManageProjects) {
+    return <Navigate to="/" replace />;
   }
 
   return (
     <>
       <PageHeader
         title="Settings"
-        description="Projects (multi-repo Docs Sync) and your SpaceXSI (xAI) API key."
+        description="Projects and Docs Sync credentials (Admin only)."
       />
 
       {loading ? (
@@ -367,7 +318,6 @@ export function SettingsPage() {
                 Each project is one GitHub repo with its own credentials.
                 Features belong to a project; Sync opens a PR for that repo
                 only.
-                {!isPo ? ' Only a Product Owner can manage projects.' : null}
               </CardDescription>
             </CardHeader>
             <CardContent className="grid min-w-0 gap-4 px-4 sm:px-6">
@@ -404,7 +354,7 @@ export function SettingsPage() {
                           </a>
                         ) : null}
                       </div>
-                      {isPo ? (
+                      {canManageProjects ? (
                         <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:shrink-0">
                           <Button
                             type="button"
@@ -436,7 +386,7 @@ export function SettingsPage() {
                               removingId === project.id ||
                               syncingId === project.id
                             }
-                            onClick={() => void onRemove(project)}
+                            onClick={() => requestRemove(project)}
                             aria-label={`Remove project ${project.name}`}
                           >
                             {removingId === project.id ? (
@@ -451,7 +401,7 @@ export function SettingsPage() {
                 </ul>
               )}
 
-              {isPo ? (
+              {canManageProjects ? (
                 <Button
                   type="button"
                   className="min-h-11 w-full touch-manipulation sm:w-auto"
@@ -461,7 +411,7 @@ export function SettingsPage() {
                 </Button>
               ) : null}
 
-              {isPo && showForm ? (
+              {canManageProjects && showForm ? (
                 <form
                   className="grid min-w-0 gap-4 rounded-lg border border-dashed border-border p-3 sm:p-4"
                   onSubmit={handleSubmit((values) => void onSave(values))}
@@ -611,83 +561,25 @@ export function SettingsPage() {
               ) : null}
             </CardContent>
           </Card>
-
-          <Card className="min-w-0 overflow-hidden">
-            <CardHeader className="gap-2 px-4 sm:px-6">
-              <CardTitle className="text-base">AI assistant (Grok)</CardTitle>
-              <CardDescription>
-                Use a key from{' '}
-                <a
-                  href="https://console.x.ai"
-                  className="underline underline-offset-2"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  console.x.ai
-                </a>
-                .
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid min-w-0 gap-4 px-4 sm:px-6">
-              {aiConnection?.hasKey ? (
-                <p className="text-sm text-muted-foreground">
-                  Grok key saved · …{aiConnection.apiKeyLastFour}
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  No Grok key saved yet.
-                </p>
-              )}
-              {canManageAi ? (
-                <form
-                  className="grid min-w-0 gap-4"
-                  onSubmit={handleSubmitAi((values) => void onSaveAi(values))}
-                  noValidate
-                >
-                  <FieldGroup>
-                    <Field data-invalid={Boolean(aiErrors.apiKey)}>
-                      <FieldLabel htmlFor="aiApiKey">
-                        Grok (xAI) API key
-                      </FieldLabel>
-                      <Input
-                        id="aiApiKey"
-                        type="password"
-                        className="min-h-11 w-full"
-                        placeholder="xai-…"
-                        autoComplete="off"
-                        {...registerAi('apiKey')}
-                      />
-                      <FieldError errors={[aiErrors.apiKey]} />
-                    </Field>
-                  </FieldGroup>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button
-                      type="submit"
-                      className="min-h-11 w-full touch-manipulation sm:w-auto"
-                      disabled={aiSubmitting}
-                    >
-                      {aiSubmitting ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : null}
-                      Save AI key
-                    </Button>
-                    {aiConnection?.hasKey ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11 w-full touch-manipulation sm:w-auto"
-                        onClick={() => void onClearAi()}
-                      >
-                        Clear key
-                      </Button>
-                    ) : null}
-                  </div>
-                </form>
-              ) : null}
-            </CardContent>
-          </Card>
         </div>
       ) : null}
+
+      <ConfirmDialog
+        open={pendingRemove != null}
+        onOpenChange={(open) => {
+          if (!open && removingId == null) setPendingRemove(null);
+        }}
+        title="Remove project?"
+        description={
+          pendingRemove
+            ? `Remove project “${pendingRemove.name}”? This cannot be undone.\n\nBlocked if Features still belong to this project — move or delete those Features first.`
+            : ''
+        }
+        confirmLabel="Remove"
+        variant="destructive"
+        busy={removingId != null}
+        onConfirm={() => void confirmRemove()}
+      />
     </>
   );
 }

@@ -13,6 +13,7 @@ import {
   Settings2,
   ShieldAlert,
   Table2,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
@@ -36,6 +37,11 @@ import {
 import { useAbility } from '@web/auth/AbilityContext';
 import { useAuth } from '@web/auth/AuthContext';
 
+type NavVisibility = {
+  canCreateFeature: boolean;
+  isAdmin: boolean;
+};
+
 type NavLinkItem = {
   kind: 'link';
   to: string;
@@ -43,7 +49,7 @@ type NavLinkItem = {
   icon: LucideIcon;
   end?: boolean;
   /** When set, item is shown only if the predicate returns true. */
-  visible?: (canCreateFeature: boolean) => boolean;
+  visible?: (ctx: NavVisibility) => boolean;
 };
 
 type NavSubItem = {
@@ -59,7 +65,7 @@ type NavSubItem = {
     label: string;
     icon?: LucideIcon;
     end?: boolean;
-    visible?: (canCreateFeature: boolean) => boolean;
+    visible?: (ctx: NavVisibility) => boolean;
   }>;
 };
 
@@ -103,7 +109,7 @@ const navCategories: NavCategory[] = [
             label: 'New feature',
             icon: Plus,
             end: true,
-            visible: (canCreate) => canCreate,
+            visible: (ctx) => ctx.canCreateFeature,
           },
         ],
       },
@@ -169,10 +175,19 @@ const navCategories: NavCategory[] = [
     items: [
       {
         kind: 'link',
+        to: '/users',
+        label: 'Users',
+        icon: Users,
+        end: true,
+        visible: (ctx) => ctx.isAdmin,
+      },
+      {
+        kind: 'link',
         to: '/settings',
         label: 'Settings',
         icon: Settings2,
         end: true,
+        visible: (ctx) => ctx.isAdmin,
       },
     ],
   },
@@ -215,11 +230,11 @@ function NavLinkRow({
 function NavSubmenu({
   item,
   pathname,
-  canCreateFeature,
+  visibility,
 }: {
   item: NavSubItem;
   pathname: string;
-  canCreateFeature: boolean;
+  visibility: NavVisibility;
 }) {
   const Icon = item.icon;
   const panelId = useId();
@@ -231,7 +246,7 @@ function NavSubmenu({
   }, [inSection]);
 
   const children = item.children.filter(
-    (child) => child.visible?.(canCreateFeature) ?? true,
+    (child) => child.visible?.(visibility) ?? true,
   );
 
   return (
@@ -295,7 +310,10 @@ export function AppSidebar() {
   const ability = useAbility();
   const location = useLocation();
   const pathname = location.pathname;
-  const canCreateFeature = ability.can('create', 'Feature');
+  const visibility: NavVisibility = {
+    canCreateFeature: ability.can('create', 'Feature'),
+    isAdmin: ability.can('manage', 'User'),
+  };
 
   return (
     <Sidebar collapsible="icon" variant="inset">
@@ -330,7 +348,7 @@ export function AppSidebar() {
               <SidebarMenu>
                 {category.items.map((item) => {
                   if (item.kind === 'link') {
-                    if (item.visible && !item.visible(canCreateFeature)) {
+                    if (item.visible && !item.visible(visibility)) {
                       return null;
                     }
                     return (
@@ -346,7 +364,7 @@ export function AppSidebar() {
                       key={item.id}
                       item={item}
                       pathname={pathname}
-                      canCreateFeature={canCreateFeature}
+                      visibility={visibility}
                     />
                   );
                 })}

@@ -5,12 +5,19 @@ import { App } from 'supertest/types';
 import { AppModule } from '@api/app.module.js';
 import { GITHUB_API_CLIENT } from '@api/docs-sync/github/github-api.client.js';
 import type { GithubApiClient } from '@api/docs-sync/github/github-api.client.js';
+import {
+  adminToken,
+  E2E_USERS,
+  ensureActiveLogin,
+  purgeStaleTestUsers,
+} from './e2e-auth.helper.js';
 
 const ENCRYPTION_KEY =
   '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
 describe('DocsSyncController (e2e)', () => {
   let app: INestApplication<App>;
+  /** Admin manages Docs Sync / Projects (RFC 0046). */
   let poToken: string;
   let developerToken: string;
   const githubMock: GithubApiClient = {
@@ -41,48 +48,16 @@ describe('DocsSyncController (e2e)', () => {
     );
     await app.init();
 
-    const stamp = Date.now();
-    await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({
-        email: `po-sync-${stamp}@scoutbook.test`,
-        password: 'password1',
-        role: 'PO',
-      })
-      .expect(201);
-    await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({
-        email: `dev-sync-${stamp}@scoutbook.test`,
-        password: 'password1',
-        role: 'DEVELOPER',
-      })
-      .expect(201);
-
-    const poLogin = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({
-        email: `po-sync-${stamp}@scoutbook.test`,
-        password: 'password1',
-      })
-      .expect(200);
-    poToken = poLogin.body.data.accessToken as string;
-
-    const devLogin = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({
-        email: `dev-sync-${stamp}@scoutbook.test`,
-        password: 'password1',
-      })
-      .expect(200);
-    developerToken = devLogin.body.data.accessToken as string;
+    await purgeStaleTestUsers(app);
+    poToken = await adminToken(app);
+    developerToken = await ensureActiveLogin(app, E2E_USERS.syncDev);
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it('PO upserts connection without leaking token; developer forbidden', async () => {
+  it('ADMIN upserts connection without leaking token; developer forbidden', async () => {
     // Clear any leftover singleton from prior runs
     await request(app.getHttpServer())
       .delete('/docs-sync/connection')
@@ -164,7 +139,7 @@ describe('DocsSyncController (e2e)', () => {
     expect(gone.body.data.configured).toBe(false);
   });
 
-  it('PO can configure GitHub App mode without leaking private key (RFC 0031)', async () => {
+  it('ADMIN can configure GitHub App mode without leaking private key (RFC 0031)', async () => {
     await request(app.getHttpServer())
       .delete('/docs-sync/connection')
       .set('Authorization', `Bearer ${poToken}`);

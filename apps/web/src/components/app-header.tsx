@@ -1,4 +1,5 @@
-import { ChevronsUpDown, LogOut } from 'lucide-react';
+import { ChevronsUpDown, KeyRound, LogOut } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@scoutbook/ui/components/avatar';
 import { Badge } from '@scoutbook/ui/components/badge';
 import {
@@ -13,6 +14,7 @@ import { Separator } from '@scoutbook/ui/components/separator';
 import { SidebarTrigger } from '@scoutbook/ui/components/sidebar';
 import { useAuth } from '@web/auth/AuthContext';
 import { ProjectSwitcher } from '@web/components/project-switcher';
+import { ROLE_LABELS } from '@web/lib/labels';
 
 function initials(email: string) {
   const local = email.split('@')[0] ?? email;
@@ -55,11 +57,17 @@ export function AppHeader({ crumb }: { crumb?: string }) {
               <div className="flex flex-col gap-1.5">
                 <span className="truncate text-sm font-medium">{user.email}</span>
                 <Badge variant="secondary" className="w-fit">
-                  {user.role}
+                  {ROLE_LABELS[user.role] ?? user.role}
                 </Badge>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link to="/settings/ai">
+                <KeyRound />
+                AI key
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={logout}>
               <LogOut />
               Sign out

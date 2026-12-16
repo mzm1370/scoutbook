@@ -156,7 +156,7 @@ export function DashboardPage() {
         </CardHeader>
         <CardContent>
           <Button asChild variant="outline" size="sm" className="min-h-11">
-            <Link to="/settings">Open settings</Link>
+            <Link to="/settings/ai">AI key</Link>
           </Button>
         </CardContent>
       </Card>

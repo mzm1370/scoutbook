@@ -3,6 +3,12 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '@api/app.module.js';
+import {
+  adminToken,
+  E2E_USERS,
+  ensureActiveLogin,
+  purgeStaleTestUsers,
+} from './e2e-auth.helper.js';
 
 describe('FeaturesController (e2e)', () => {
   let app: INestApplication<App>;
@@ -30,43 +36,14 @@ describe('FeaturesController (e2e)', () => {
     );
     await app.init();
 
-    const stamp = Date.now();
-    await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({
-        email: `po-${stamp}@scoutbook.test`,
-        password: 'password1',
-        role: 'PO',
-      })
-      .expect(201);
+    await purgeStaleTestUsers(app);
+    poToken = await ensureActiveLogin(app, E2E_USERS.po);
+    developerToken = await ensureActiveLogin(app, E2E_USERS.developer);
 
-    await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({
-        email: `dev-${stamp}@scoutbook.test`,
-        password: 'password1',
-        role: 'DEVELOPER',
-      })
-      .expect(201);
-
-    const poLogin = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ email: `po-${stamp}@scoutbook.test`, password: 'password1' })
-      .expect(200);
-    poToken = poLogin.body.data.accessToken as string;
-
-    const devLogin = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({
-        email: `dev-${stamp}@scoutbook.test`,
-        password: 'password1',
-      })
-      .expect(200);
-    developerToken = devLogin.body.data.accessToken as string;
-
+    const admin = await adminToken(app);
     const projectRes = await request(app.getHttpServer())
       .post('/projects')
-      .set('Authorization', `Bearer ${poToken}`)
+      .set('Authorization', `Bearer ${admin}`)
       .send({
         name: 'E2E Default',
         repoUrl: 'https://github.com/acme/e2e',
