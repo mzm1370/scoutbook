@@ -35,20 +35,27 @@ import { CreateProjectDto } from '@api/docs-sync/dto/create-project.dto.js';
 import { DocsSyncResultResponseDto } from '@api/docs-sync/dto/docs-sync-response.dto.js';
 import { ProjectResponseDto } from '@api/docs-sync/dto/project-response.dto.js';
 import { UpdateProjectDto } from '@api/docs-sync/dto/update-project.dto.js';
+import { AccessService } from '@api/access/access.service.js';
 import { DocsSyncService } from '@api/docs-sync/docs-sync.service.js';
 
 @ApiTags('projects')
 @ApiBearerAuth('access-token')
 @Controller('projects')
 export class ProjectsController {
-  constructor(private readonly docsSyncService: DocsSyncService) {}
+  constructor(
+    private readonly docsSyncService: DocsSyncService,
+    private readonly accessService: AccessService,
+  ) {}
 
   @Get()
-  @ApiOperation({ summary: 'List Projects (multi-repo, RFC 0043)' })
+  @ApiOperation({
+    summary: 'List Projects (filtered by membership — RFC 0043 / 0048)',
+  })
   @ApiOkResponse({ type: ProjectResponseDto, isArray: true })
   @ApiUnauthorizedResponse({ type: ApiFailureEnvelopeDto })
-  list(): Promise<Project[]> {
-    return this.docsSyncService.listProjects();
+  async list(@CurrentUser() user: AuthUser): Promise<Project[]> {
+    const projects = await this.docsSyncService.listProjects();
+    return this.accessService.filterProjectsForUser(user, projects);
   }
 
   @Post()
@@ -72,7 +79,11 @@ export class ProjectsController {
   @ApiOkResponse({ type: ProjectResponseDto })
   @ApiUnauthorizedResponse({ type: ApiFailureEnvelopeDto })
   @ApiNotFoundResponse({ type: ApiFailureEnvelopeDto })
-  get(@Param('id', ParseIntPipe) id: number): Promise<Project> {
+  async get(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthUser,
+  ): Promise<Project> {
+    await this.accessService.assertCanAccessProject(user, id);
     return this.docsSyncService.getProject(id);
   }
 

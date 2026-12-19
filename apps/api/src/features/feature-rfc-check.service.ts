@@ -7,11 +7,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
-  defineAbilitiesFor,
   type FeatureRfcCheck as FeatureRfcCheckContract,
   type RfcCheckStatus,
   type UserRole,
 } from '@scoutbook/types';
+import { CaslAbilityFactory } from '@api/auth/casl/casl-ability.factory.js';
 import { UpsertFeatureRfcCheckDto } from '@api/features/dto/upsert-feature-rfc-check.dto.js';
 import { FeatureRfcCheck } from '@api/features/entities/feature-rfc-check.entity.js';
 import { FeatureRaciAclService } from '@api/features/feature-raci-acl.service.js';
@@ -24,6 +24,7 @@ export class FeatureRfcCheckService {
     private readonly rfcCheckRepo: Repository<FeatureRfcCheck>,
     private readonly featuresService: FeaturesService,
     private readonly raciAcl: FeatureRaciAclService,
+    private readonly abilityFactory: CaslAbilityFactory,
   ) {}
 
   async getForFeature(featureId: number): Promise<FeatureRfcCheckContract> {
@@ -51,7 +52,7 @@ export class FeatureRfcCheckService {
     this.assertPayload(dto);
 
     if (dto.status === 'ACCEPTED') {
-      if (!defineAbilitiesFor(userRole).can('accept', 'RfcCheck')) {
+      if (!this.abilityFactory.createForRole(userRole).can('accept', 'RfcCheck')) {
         throw new ForbiddenException(
           'Only PO or PM can mark an RFC check as ACCEPTED',
         );

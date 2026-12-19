@@ -59,7 +59,7 @@ export class FeaturesController {
     @Body() dto: CreateFeatureDto,
     @CurrentUser() user: AuthUser,
   ): Promise<Feature> {
-    return this.featuresService.create(dto, user.id);
+    return this.featuresService.create(dto, user.id, user);
   }
 
   @Get()
@@ -72,17 +72,19 @@ export class FeaturesController {
   })
   @ApiOkResponse({ type: FeatureResponseDto, isArray: true })
   @ApiUnauthorizedResponse({ type: ApiFailureEnvelopeDto })
+  @ApiForbiddenResponse({ type: ApiFailureEnvelopeDto })
   findAll(
+    @CurrentUser() user: AuthUser,
     @Query('projectId') projectIdRaw?: string,
   ): Promise<Feature[]> {
     if (projectIdRaw == null || projectIdRaw === '') {
-      return this.featuresService.findAll();
+      return this.featuresService.findAll(undefined, user);
     }
     const projectId = Number(projectIdRaw);
     if (!Number.isFinite(projectId) || projectId < 1) {
       throw new BadRequestException('projectId must be a positive integer');
     }
-    return this.featuresService.findAll(projectId);
+    return this.featuresService.findAll(projectId, user);
   }
 
   @Patch(':id')
@@ -130,16 +132,21 @@ export class FeaturesController {
   @ApiNotFoundResponse({ type: ApiFailureEnvelopeDto })
   listStageHistory(
     @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthUser,
   ): Promise<FeatureStageHistory[]> {
-    return this.featuresService.listStageHistory(id);
+    return this.featuresService.listStageHistory(id, user);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a Feature by id' })
   @ApiOkResponse({ type: FeatureResponseDto })
   @ApiUnauthorizedResponse({ type: ApiFailureEnvelopeDto })
+  @ApiForbiddenResponse({ type: ApiFailureEnvelopeDto })
   @ApiNotFoundResponse({ type: ApiFailureEnvelopeDto })
-  findOne(@Param('id', ParseIntPipe) id: number): Promise<Feature> {
-    return this.featuresService.findById(id);
+  findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthUser,
+  ): Promise<Feature> {
+    return this.featuresService.findById(id, user);
   }
 }

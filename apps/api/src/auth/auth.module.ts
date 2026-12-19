@@ -2,6 +2,7 @@ import { Module, forwardRef } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
+import { AccessModule } from '@api/access/access.module.js';
 import { CaslAbilityFactory } from '@api/auth/casl/casl-ability.factory.js';
 import { AuthController } from '@api/auth/auth.controller.js';
 import { AuthService } from '@api/auth/auth.service.js';
@@ -12,6 +13,7 @@ import { UsersModule } from '@api/users/users.module.js';
 @Module({
   imports: [
     forwardRef(() => UsersModule),
+    forwardRef(() => AccessModule),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

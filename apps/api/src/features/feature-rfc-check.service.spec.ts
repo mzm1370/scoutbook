@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineAbilitiesFor } from '@scoutbook/types';
 import { FeatureRfcCheckService } from '@api/features/feature-rfc-check.service.js';
 
 describe('FeatureRfcCheckService', () => {
@@ -21,11 +22,17 @@ describe('FeatureRfcCheckService', () => {
     findById: vi.fn(),
   };
   const raciAcl = { assertAllowed: vi.fn(async () => undefined) };
+  const abilityFactory = {
+    createForRole: vi.fn((role: Parameters<typeof defineAbilitiesFor>[0]) =>
+      defineAbilitiesFor(role),
+    ),
+  };
 
   const service = new FeatureRfcCheckService(
     rfcCheckRepo as never,
     featuresService as never,
     raciAcl as never,
+    abilityFactory as never,
   );
 
   beforeEach(() => {

@@ -63,6 +63,7 @@ export type AppSubject =
   | 'TestPlan'
   | 'TestHealth'
   | 'AiConnection'
+  | 'AccessPolicy'
   | 'all';
 
 export type AppAction =
@@ -87,44 +88,242 @@ const STAGE_ARTIFACTS = [
   'TestHealth',
 ] as const satisfies readonly AppSubject[];
 
+/** Roles that appear as columns in Access matrices (RFC 0047). */
+export const ACCESS_MATRIX_ROLES = [
+  'PO',
+  'PM',
+  'DEVELOPER',
+  'QA',
+  'DESIGNER',
+  'TECH_LEAD',
+] as const satisfies readonly UserRole[];
+
+export type AccessMatrixRole = (typeof ACCESS_MATRIX_ROLES)[number];
+
+/** Configurable feature abilities in Access matrix (RFC 0047). */
+export const FEATURE_ABILITY_KEYS = [
+  'create.Feature',
+  'advance.Feature',
+  'update.Feature',
+  'manage.Raci',
+  'accept.Rfc',
+  'manage.FeatureRelation',
+  'manage.TestInventory',
+  'update.StageArtifacts',
+] as const;
+
+export type FeatureAbilityKey = (typeof FEATURE_ABILITY_KEYS)[number];
+
+export type AccessAbilityFlags = Record<FeatureAbilityKey, boolean>;
+
+export type AccessAbilityMatrix = Record<AccessMatrixRole, AccessAbilityFlags>;
+
+export interface AccessAbilityCatalogItem {
+  key: FeatureAbilityKey;
+  label: string;
+}
+
 /**
- * Pure ability factory shared by API and web (RFC 0019).
- * Role-based only — not RACI letter ACL.
+ * Pure ability factory shared by API and web (RFC 0019 / 0047).
+ * Pass `flags` from Access ability matrix for non-ADMIN roles.
  */
-export function defineAbilitiesFor(role: UserRole): AppAbility {
+export function defineAbilitiesFor(
+  role: UserRole,
+  flags?: AccessAbilityFlags,
+): AppAbility {
+  if (role === 'ADMIN') {
+    return defineAdminAbilities();
+  }
+  return defineAbilitiesFromFlags(
+    flags ?? defaultAccessAbilityMatrix()[role as AccessMatrixRole],
+  );
+}
+
+function defineAdminAbilities(): AppAbility {
+  const { can, build } = new AbilityBuilder<AppAbility>(createMongoAbility);
+  can('read', 'all');
+  can('manage', 'AiConnection');
+  can('manage', 'DocsSync');
+  can('manage', 'Project');
+  can('manage', 'User');
+  can('manage', 'AccessPolicy');
+  return build();
+}
+
+export function defineAbilitiesFromFlags(
+  flags: AccessAbilityFlags,
+): AppAbility {
   const { can, build } = new AbilityBuilder<AppAbility>(createMongoAbility);
 
   can('read', 'all');
   can('manage', 'AiConnection');
 
-  for (const subject of STAGE_ARTIFACTS) {
-    can('update', subject);
+  if (flags['update.StageArtifacts']) {
+    for (const subject of STAGE_ARTIFACTS) {
+      can('update', subject);
+    }
+    can('update', 'RfcCheck');
+    can('update', 'RfcDocument');
   }
 
-  can('update', 'RfcCheck');
-  can('update', 'RfcDocument');
-
-  if (role === 'PO' || role === 'PM' || role === 'TECH_LEAD') {
-    can('advance', 'Feature');
-    can('update', 'Feature');
-    can('manage', 'Raci');
+  if (flags['advance.Feature']) can('advance', 'Feature');
+  if (flags['update.Feature']) can('update', 'Feature');
+  if (flags['manage.Raci']) can('manage', 'Raci');
+  if (flags['accept.Rfc']) {
     can('accept', 'RfcCheck');
     can('accept', 'RfcDocument');
-    can('manage', 'FeatureRelation');
-    can('manage', 'TestInventory');
   }
-
-  if (role === 'PO') {
-    can('create', 'Feature');
-  }
-
-  if (role === 'ADMIN') {
-    can('manage', 'DocsSync');
-    can('manage', 'Project');
-    can('manage', 'User');
-  }
+  if (flags['manage.FeatureRelation']) can('manage', 'FeatureRelation');
+  if (flags['manage.TestInventory']) can('manage', 'TestInventory');
+  if (flags['create.Feature']) can('create', 'Feature');
 
   return build();
+}
+
+export function defaultAccessAbilityMatrix(): AccessAbilityMatrix {
+  const matrix = {} as AccessAbilityMatrix;
+  for (const role of ACCESS_MATRIX_ROLES) {
+    const lead = role === 'PO' || role === 'PM' || role === 'TECH_LEAD';
+    matrix[role] = {
+      'create.Feature': role === 'PO',
+      'advance.Feature': lead,
+      'update.Feature': lead,
+      'manage.Raci': lead,
+      'accept.Rfc': lead,
+      'manage.FeatureRelation': lead,
+      'manage.TestInventory': lead,
+      'update.StageArtifacts': true,
+    };
+  }
+  return matrix;
+}
+
+export function abilitiesForRole(
+  role: UserRole,
+  matrix: AccessAbilityMatrix,
+): AccessAbilityFlags {
+  if (role === 'ADMIN') {
+    return {
+      'create.Feature': false,
+      'advance.Feature': false,
+      'update.Feature': false,
+      'manage.Raci': false,
+      'accept.Rfc': false,
+      'manage.FeatureRelation': false,
+      'manage.TestInventory': false,
+      'update.StageArtifacts': false,
+    };
+  }
+  return matrix[role as AccessMatrixRole] ?? defaultAccessAbilityMatrix().PO;
+}
+
+/** Sidebar menu keys configurable in Access matrix (RFC 0047). */
+export const NAV_MENU_KEYS = [
+  'home',
+  'board',
+  'features',
+  'features.new',
+  'import',
+  'lifecycle',
+  'graph',
+  'decisions',
+  'ambiguity',
+  'inventory',
+] as const;
+
+export type NavMenuKey = (typeof NAV_MENU_KEYS)[number];
+
+/** Admin-only System menus — not in the editable matrix. */
+export const ADMIN_NAV_MENU_KEYS = ['users', 'settings', 'access'] as const;
+
+export type AdminNavMenuKey = (typeof ADMIN_NAV_MENU_KEYS)[number];
+
+export type AnyNavMenuKey = NavMenuKey | AdminNavMenuKey;
+
+export type AccessMenuFlags = Record<NavMenuKey, boolean>;
+
+export type AccessMenuMatrix = Record<AccessMatrixRole, AccessMenuFlags>;
+
+export interface AccessMenusResponse {
+  menus: AnyNavMenuKey[];
+  /** Feature ability flags for the current role (from Access matrix). */
+  abilities: AccessAbilityFlags;
+}
+
+export interface AccessMenuCatalogItem {
+  key: NavMenuKey;
+  label: string;
+}
+
+export interface AccessMatrixResponse {
+  catalog: AccessMenuCatalogItem[];
+  abilityCatalog: AccessAbilityCatalogItem[];
+  roles: AccessMatrixRole[];
+  matrix: AccessMenuMatrix;
+  abilityMatrix: AccessAbilityMatrix;
+}
+
+export interface UpdateAccessMatrixRequest {
+  matrix: AccessMenuMatrix;
+  abilityMatrix: AccessAbilityMatrix;
+}
+
+/** Admin user→project matrix row (RFC 0048) — non-Admin ACTIVE users. */
+export interface AccessProjectUser {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
+export interface AccessProjectCatalogItem {
+  id: number;
+  name: string;
+}
+
+/** userId → projectId → allowed (default all true when user has no rows). */
+export type AccessProjectMatrix = Record<
+  string,
+  Record<string, boolean>
+>;
+
+export interface AccessProjectMatrixResponse {
+  users: AccessProjectUser[];
+  projects: AccessProjectCatalogItem[];
+  /** Per userId string key → per projectId string key → visible. */
+  matrix: AccessProjectMatrix;
+}
+
+export interface UpdateAccessProjectRequest {
+  userId: number;
+  /** Allowed project ids for this user (empty = none). */
+  projectIds: number[];
+}
+
+export function defaultAccessMenuMatrix(): AccessMenuMatrix {
+  const matrix = {} as AccessMenuMatrix;
+  for (const role of ACCESS_MATRIX_ROLES) {
+    const flags = {} as AccessMenuFlags;
+    for (const key of NAV_MENU_KEYS) {
+      flags[key] = key === 'features.new' ? role === 'PO' : true;
+    }
+    matrix[role] = flags;
+  }
+  return matrix;
+}
+
+export function menusForRole(
+  role: UserRole,
+  matrix: AccessMenuMatrix,
+): AnyNavMenuKey[] {
+  if (role === 'ADMIN') {
+    return [...ADMIN_NAV_MENU_KEYS];
+  }
+  if (!(role in matrix)) {
+    return [...NAV_MENU_KEYS];
+  }
+  const flags = matrix[role as AccessMatrixRole];
+  return NAV_MENU_KEYS.filter((key) => flags[key] === true);
 }
 
 export interface AuthUser {

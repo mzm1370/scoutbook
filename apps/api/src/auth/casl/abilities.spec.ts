@@ -15,12 +15,21 @@ describe('defineAbilitiesFor (RFC 0019)', () => {
     expect(ability.can('manage', 'TestInventory')).toBe(true);
   });
 
-  it('ADMIN manages Project, DocsSync, and User (RFC 0046)', () => {
+  it('ADMIN manages Project, DocsSync, User, and AccessPolicy (RFC 0046/0047)', () => {
     const ability = defineAbilitiesFor('ADMIN');
     expect(ability.can('manage', 'Project')).toBe(true);
     expect(ability.can('manage', 'DocsSync')).toBe(true);
     expect(ability.can('manage', 'User')).toBe(true);
+    expect(ability.can('manage', 'AccessPolicy')).toBe(true);
     expect(ability.can('create', 'Feature')).toBe(false);
+  });
+
+  it('non-ADMIN cannot manage AccessPolicy (RFC 0047)', () => {
+    for (const role of ['PO', 'DEVELOPER', 'QA'] as const) {
+      expect(defineAbilitiesFor(role).can('manage', 'AccessPolicy')).toBe(
+        false,
+      );
+    }
   });
 
   it('PM can advance and manage Raci but not create Feature or DocsSync', () => {

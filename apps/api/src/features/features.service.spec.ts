@@ -45,6 +45,10 @@ describe('FeaturesService', () => {
   const docsSyncService = {
     requireProjectEntity: vi.fn(),
   };
+  const accessService = {
+    assertCanAccessProject: vi.fn(async () => undefined),
+    allowedProjectIdSet: vi.fn(async () => null),
+  };
 
   let service: FeaturesService;
 
@@ -79,6 +83,7 @@ describe('FeaturesService', () => {
       reviewChecklistRepo as never,
       stageHistoryRepo as never,
       docsSyncService as never,
+      accessService as never,
     );
   });
 

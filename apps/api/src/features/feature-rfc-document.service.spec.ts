@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineAbilitiesFor } from '@scoutbook/types';
 import { FeatureRfcDocumentService } from '@api/features/feature-rfc-document.service.js';
 
 describe('FeatureRfcDocumentService', () => {
@@ -16,6 +17,11 @@ describe('FeatureRfcDocumentService', () => {
     findById: vi.fn(),
   };
   const raciAcl = { assertAllowed: vi.fn(async () => undefined) };
+  const abilityFactory = {
+    createForRole: vi.fn((role: Parameters<typeof defineAbilitiesFor>[0]) =>
+      defineAbilitiesFor(role),
+    ),
+  };
 
   let service: FeatureRfcDocumentService;
 
@@ -37,10 +43,15 @@ describe('FeatureRfcDocumentService', () => {
     vi.clearAllMocks();
     featuresService.findById.mockResolvedValue({ id: 10 });
     rfcDocRepo.create.mockImplementation((row) => row);
+    abilityFactory.createForRole.mockImplementation(
+      (role: Parameters<typeof defineAbilitiesFor>[0]) =>
+        defineAbilitiesFor(role),
+    );
     service = new FeatureRfcDocumentService(
       rfcDocRepo as never,
       featuresService as never,
       raciAcl as never,
+      abilityFactory as never,
     );
   });
 

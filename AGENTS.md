@@ -96,10 +96,14 @@ Board: `/board` — 8-stage Kanban (RFC 0011).
   `projectId`; list/board/graph filter by active project (RFC 0043)
 - Users (admin): `GET /users`, `PATCH /users/:id/status` (**ADMIN**) — pending
   register → activate (RFC 0046); seed `admin@scoutbook.local` / `admin123`
+- Access menus: `GET /access/menus` (auth), `GET|PUT /access/matrix` (**ADMIN**);
+  user→projects: `GET|PUT /access/projects` (**ADMIN** — RFC 0048); `GET /projects` filtered
+  — sidebar visibility matrix per role (RFC 0047); Admin nav System-only
 - Web routes: `/features`, `/features/new`, `/features/:id`, `/board`, `/decisions`,
   `/ambiguity`, `/inventory`, `/import` (Repo Scout), `/settings` (**ADMIN**),
-  `/settings/ai` (personal AI key), `/users` (**ADMIN**)
-- RFCs: `0002`–`0012`, `0018`–`0046`
+  `/settings/ai` (personal AI key), `/users` (**ADMIN**),
+  `/access/menus` + `/access/permissions` + `/access/projects` (**ADMIN**)
+- RFCs: `0002`–`0012`, `0018`–`0048`
 
 ## Import aliases
 

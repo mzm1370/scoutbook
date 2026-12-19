@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
+import { AccessService } from '@api/access/access.service.js';
 import { DocsSyncService } from '@api/docs-sync/docs-sync.service.js';
 import { AdvanceFeatureStageDto } from '@api/features/dto/advance-feature-stage.dto.js';
 import { CreateFeatureDto } from '@api/features/dto/create-feature.dto.js';
@@ -26,6 +27,7 @@ import {
 } from '@api/features/feature-stage.js';
 import {
   assertProcessTrackAllowed,
+  type AuthUser,
   type Feature as FeatureContract,
   type FeatureProcessTrack,
   type FeatureStage,
@@ -66,13 +68,18 @@ export class FeaturesService {
     @InjectRepository(FeatureStageHistory)
     private readonly stageHistoryRepo: Repository<FeatureStageHistory>,
     private readonly docsSyncService: DocsSyncService,
+    private readonly accessService: AccessService,
   ) {}
 
   async create(
     dto: CreateFeatureDto,
     createdByUserId: number,
+    user?: AuthUser,
   ): Promise<FeatureContract> {
     this.assertTrackAllowed(dto.processTrack, dto.riskTier);
+    if (user) {
+      await this.accessService.assertCanAccessProject(user, dto.projectId);
+    }
     await this.docsSyncService.requireProjectEntity(dto.projectId);
     const feature = this.featuresRepo.create({
       projectId: dto.projectId,
@@ -116,23 +123,42 @@ export class FeaturesService {
     return this.toContract(saved);
   }
 
-  async findAll(projectId?: number): Promise<FeatureContract[]> {
+  async findAll(
+    projectId?: number,
+    user?: AuthUser,
+  ): Promise<FeatureContract[]> {
+    if (projectId != null && user) {
+      await this.accessService.assertCanAccessProject(user, projectId);
+    }
     const rows = await this.featuresRepo.find({
       where: projectId != null ? { projectId } : undefined,
       order: { updatedAt: 'DESC' },
     });
-    return rows.map((row) => this.toContract(row));
+    let contracts = rows.map((row) => this.toContract(row));
+    if (user && user.role !== 'ADMIN' && projectId == null) {
+      const allowed = await this.accessService.allowedProjectIdSet(user.id);
+      if (allowed != null) {
+        contracts = contracts.filter(
+          (f) => f.projectId != null && allowed.has(f.projectId),
+        );
+      }
+    }
+    return contracts;
   }
 
-  async findById(id: number): Promise<FeatureContract> {
+  async findById(id: number, user?: AuthUser): Promise<FeatureContract> {
     const feature = await this.requireEntity(id);
+    if (user && feature.projectId != null) {
+      await this.accessService.assertCanAccessProject(user, feature.projectId);
+    }
     return this.toContract(feature);
   }
 
   async listStageHistory(
     featureId: number,
+    user?: AuthUser,
   ): Promise<FeatureStageHistoryContract[]> {
-    await this.requireEntity(featureId);
+    await this.findById(featureId, user);
     const rows = await this.stageHistoryRepo.find({
       where: { featureId },
       order: { id: 'ASC' },

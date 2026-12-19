@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   ArrowRight,
   ClipboardList,
@@ -35,6 +35,11 @@ export function DashboardPage() {
   const { user } = useAuth();
   const ability = useAbility();
   const canCreate = ability.can('create', 'Feature');
+
+  // Admin ops nav is System-only (RFC 0047) — no Overview Home.
+  if (ability.can('manage', 'AccessPolicy')) {
+    return <Navigate to="/users" replace />;
+  }
 
   return (
     <>

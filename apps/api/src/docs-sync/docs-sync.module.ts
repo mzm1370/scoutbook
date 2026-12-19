@@ -1,5 +1,6 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccessModule } from '@api/access/access.module.js';
 import { AuthModule } from '@api/auth/auth.module.js';
 import { DocsSyncController } from '@api/docs-sync/docs-sync.controller.js';
 import { DocsSyncService } from '@api/docs-sync/docs-sync.service.js';
@@ -17,6 +18,7 @@ import { ScoutingEntry } from '@api/features/entities/scouting-entry.entity.js';
 @Module({
   imports: [
     AuthModule,
+    forwardRef(() => AccessModule),
     TypeOrmModule.forFeature([
       Project,
       Feature,

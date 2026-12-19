@@ -7,11 +7,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
-  defineAbilitiesFor,
   type FeatureRfcDocument as FeatureRfcDocumentContract,
   type RfcDocumentStatus,
   type UserRole,
 } from '@scoutbook/types';
+import { CaslAbilityFactory } from '@api/auth/casl/casl-ability.factory.js';
 import { UpsertFeatureRfcDocumentDto } from '@api/features/dto/upsert-feature-rfc-document.dto.js';
 import { FeatureRfcDocument } from '@api/features/entities/feature-rfc-document.entity.js';
 import { FeatureRaciAclService } from '@api/features/feature-raci-acl.service.js';
@@ -24,6 +24,7 @@ export class FeatureRfcDocumentService {
     private readonly rfcDocRepo: Repository<FeatureRfcDocument>,
     private readonly featuresService: FeaturesService,
     private readonly raciAcl: FeatureRaciAclService,
+    private readonly abilityFactory: CaslAbilityFactory,
   ) {}
 
   async getForFeature(featureId: number): Promise<FeatureRfcDocumentContract> {
@@ -51,7 +52,9 @@ export class FeatureRfcDocumentService {
     this.assertPayload(dto);
 
     if (dto.status === 'ACCEPTED' || dto.status === 'REJECTED') {
-      if (!defineAbilitiesFor(userRole).can('accept', 'RfcDocument')) {
+      if (
+        !this.abilityFactory.createForRole(userRole).can('accept', 'RfcDocument')
+      ) {
         throw new ForbiddenException(
           'Only PO or PM can mark an RFC document as ACCEPTED or REJECTED',
         );

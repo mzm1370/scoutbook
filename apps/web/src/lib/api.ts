@@ -46,12 +46,17 @@ import type {
   FeatureUxDesign,
   LoginRequest,
   LoginResponse,
+  AccessMatrixResponse,
+  AccessMenusResponse,
+  AccessProjectMatrixResponse,
+  UpdateAccessProjectRequest,
   BulkDeleteUsersRequest,
   BulkDeleteUsersResult,
   ChangeUserPasswordRequest,
   ListUsersQuery,
   ManagedUser,
   PaginatedUsers,
+  UpdateAccessMatrixRequest,
   RaciAssignment,
   RegisterRequest,
   UpdateManagedUserRequest,
@@ -87,6 +92,39 @@ export const authApi = {
 
   me(token: string) {
     return httpClient.get<AuthUser>('/auth/me', token, { silent: true });
+  },
+};
+
+export const accessApi = {
+  menus(token: string) {
+    return httpClient.get<AccessMenusResponse>('/access/menus', token);
+  },
+
+  getMatrix(token: string) {
+    return httpClient.get<AccessMatrixResponse>('/access/matrix', token);
+  },
+
+  updateMatrix(token: string, payload: UpdateAccessMatrixRequest) {
+    return httpClient.put<AccessMatrixResponse>(
+      '/access/matrix',
+      payload,
+      token,
+    );
+  },
+
+  getProjectMatrix(token: string) {
+    return httpClient.get<AccessProjectMatrixResponse>(
+      '/access/projects',
+      token,
+    );
+  },
+
+  updateUserProjects(token: string, payload: UpdateAccessProjectRequest) {
+    return httpClient.put<AccessProjectMatrixResponse>(
+      '/access/projects',
+      payload,
+      token,
+    );
   },
 };
 

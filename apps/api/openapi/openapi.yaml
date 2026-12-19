@@ -351,6 +351,140 @@ paths:
         - access-token: []
       summary: Return the authenticated user
       tags: *a3
+  /access/menus:
+    get:
+      operationId: menus
+      parameters: []
+      responses:
+        "200":
+          description: AccessMenusResponse
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: &a4
+        - access-token: []
+      summary: Sidebar menus allowed for the current user (RFC 0047)
+      tags: &a5
+        - access
+  /access/matrix:
+    get:
+      operationId: getMatrix
+      parameters: []
+      responses:
+        "200":
+          description: AccessMatrixResponse
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a4
+      summary: Full Access menu matrix (ADMIN — RFC 0047)
+      tags: *a5
+    put:
+      operationId: updateMatrix
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAccessMatrixDto"
+      responses:
+        "200":
+          description: AccessMatrixResponse
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a4
+      summary: Replace Access menu matrix (ADMIN — RFC 0047)
+      tags: *a5
+  /access/projects:
+    get:
+      operationId: getProjectMatrix
+      parameters: []
+      responses:
+        "200":
+          description: AccessProjectMatrixResponse
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a4
+      summary: User → project access matrix (ADMIN — RFC 0048)
+      tags: *a5
+    put:
+      operationId: updateUserProjects
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAccessProjectDto"
+      responses:
+        "200":
+          description: AccessProjectMatrixResponse
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "404":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a4
+      summary: Set allowed projects for one user (ADMIN — RFC 0048)
+      tags: *a5
   /features:
     post:
       operationId: create
@@ -386,10 +520,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a4
+      security: &a6
         - access-token: []
       summary: Create a Feature (PO only)
-      tags: &a5
+      tags: &a7
         - features
     get:
       operationId: findAll
@@ -415,9 +549,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a4
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+      security: *a6
       summary: List Features (optionally filter by projectId)
-      tags: *a5
+      tags: *a7
   /features/{id}:
     patch:
       operationId: update
@@ -464,9 +604,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a4
+      security: *a6
       summary: Update Feature process track and/or risk (PO/PM; before Implementation)
-      tags: *a5
+      tags: *a7
     get:
       operationId: findOne
       parameters:
@@ -488,15 +628,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiFailureEnvelopeDto"
         "404":
           description: ""
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a4
+      security: *a6
       summary: Get a Feature by id
-      tags: *a5
+      tags: *a7
   /features/{id}/stage:
     patch:
       operationId: advanceStage
@@ -543,9 +689,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a4
+      security: *a6
       summary: Advance Feature one stage (PO/PM only, forward one step)
-      tags: *a5
+      tags: *a7
   /features/{id}/stage-history:
     get:
       operationId: listStageHistory
@@ -576,9 +722,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a4
+      security: *a6
       summary: List Feature stage history (oldest first)
-      tags: *a5
+      tags: *a7
   /features/{featureId}/scouting:
     get:
       operationId: list
@@ -609,10 +755,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a6
+      security: &a8
         - access-token: []
       summary: List scouting rows for a Feature
-      tags: &a7
+      tags: &a9
         - scouting
     post:
       operationId: create
@@ -653,9 +799,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a6
+      security: *a8
       summary: Add a scouting row
-      tags: *a7
+      tags: *a9
   /features/{featureId}/scouting/seed:
     post:
       operationId: seed
@@ -684,9 +830,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a6
+      security: *a8
       summary: Seed missing scouting checklist template questions (does not overwrite)
-      tags: *a7
+      tags: *a9
   /features/{featureId}/scouting/{entryId}:
     patch:
       operationId: update
@@ -732,9 +878,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a6
+      security: *a8
       summary: Update a scouting row
-      tags: *a7
+      tags: *a9
   /decisions-needed:
     get:
       operationId: list
@@ -830,10 +976,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a8
+      security: &a10
         - access-token: []
       summary: Get RFC check for a Feature
-      tags: &a9
+      tags: &a11
         - rfc-check
     put:
       operationId: put
@@ -880,9 +1026,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a8
+      security: *a10
       summary: "Create or update RFC check (ACCEPTED: PO/PM only)"
-      tags: *a9
+      tags: *a11
   /features/{featureId}/rfc:
     get:
       operationId: get
@@ -911,10 +1057,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a10
+      security: &a12
         - access-token: []
       summary: Get RFC document for a Feature
-      tags: &a11
+      tags: &a13
         - rfc
     put:
       operationId: put
@@ -961,9 +1107,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a10
+      security: *a12
       summary: "Create or update RFC document (ACCEPTED/REJECTED: PO/PM only)"
-      tags: *a11
+      tags: *a13
   /features/{featureId}/ux-design:
     get:
       operationId: get
@@ -992,10 +1138,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a12
+      security: &a14
         - access-token: []
       summary: Get UX design record for a Feature
-      tags: &a13
+      tags: &a15
         - ux-design
     put:
       operationId: put
@@ -1036,9 +1182,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a12
+      security: *a14
       summary: Create or update UX design (happy/empty/loading/error)
-      tags: *a13
+      tags: *a15
   /features/{featureId}/test-plan:
     get:
       operationId: get
@@ -1067,10 +1213,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a14
+      security: &a16
         - access-token: []
       summary: Get test plan record for a Feature
-      tags: &a15
+      tags: &a17
         - test-plan
     put:
       operationId: put
@@ -1111,9 +1257,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a14
+      security: *a16
       summary: Create or update Unit/Integration/E2E test plan
-      tags: *a15
+      tags: *a17
   /features/{featureId}/test-health:
     get:
       operationId: get
@@ -1142,10 +1288,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a16
+      security: &a18
         - access-token: []
       summary: Get post-release test health record
-      tags: &a17
+      tags: &a19
         - test-health
     put:
       operationId: put
@@ -1186,9 +1332,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a16
+      security: *a18
       summary: Create or update CI failure/flaky/duration watch notes
-      tags: *a17
+      tags: *a19
   /features/{featureId}/raci:
     get:
       operationId: list
@@ -1219,10 +1365,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a18
+      security: &a20
         - access-token: []
       summary: List RACI rows for a Feature
-      tags: &a19
+      tags: &a21
         - raci
     put:
       operationId: replace
@@ -1271,9 +1417,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a18
+      security: *a20
       summary: Replace the full RACI matrix (PO/PM only)
-      tags: *a19
+      tags: *a21
   /features/{featureId}/raci/seed:
     post:
       operationId: seed
@@ -1310,9 +1456,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a18
+      security: *a20
       summary: Seed default RACI steps if empty (PO/PM only)
-      tags: *a19
+      tags: *a21
   /features/{featureId}/implementation-log:
     get:
       operationId: get
@@ -1341,10 +1487,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a20
+      security: &a22
         - access-token: []
       summary: Get implementation log for a Feature
-      tags: &a21
+      tags: &a23
         - implementation-log
     put:
       operationId: put
@@ -1385,9 +1531,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a20
+      security: *a22
       summary: Create or update implementation log
-      tags: *a21
+      tags: *a23
   /features/{featureId}/testing-checklist:
     get:
       operationId: get
@@ -1416,10 +1562,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a22
+      security: &a24
         - access-token: []
       summary: Get testing checklist for a Feature
-      tags: &a23
+      tags: &a25
         - testing-checklist
     put:
       operationId: put
@@ -1460,9 +1606,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a22
+      security: *a24
       summary: Create or update testing checklist
-      tags: *a23
+      tags: *a25
   /features/{featureId}/review-checklist:
     get:
       operationId: get
@@ -1491,10 +1637,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a24
+      security: &a26
         - access-token: []
       summary: Get review checklist for a Feature
-      tags: &a25
+      tags: &a27
         - review-checklist
     put:
       operationId: put
@@ -1535,9 +1681,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a24
+      security: *a26
       summary: Create or update review checklist
-      tags: *a25
+      tags: *a27
   /features/{featureId}/release-log:
     get:
       operationId: get
@@ -1566,10 +1712,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a26
+      security: &a28
         - access-token: []
       summary: Get release log for a Feature
-      tags: &a27
+      tags: &a29
         - release-log
     put:
       operationId: put
@@ -1610,9 +1756,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a26
+      security: *a28
       summary: Create or update release log
-      tags: *a27
+      tags: *a29
   /features/{featureId}/bugs:
     get:
       operationId: list
@@ -1643,10 +1789,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a28
+      security: &a30
         - access-token: []
       summary: List bug triage rows for a Feature
-      tags: &a29
+      tags: &a31
         - bugs
     post:
       operationId: create
@@ -1687,9 +1833,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a28
+      security: *a30
       summary: Add a bug triage row
-      tags: *a29
+      tags: *a31
   /features/{featureId}/bugs/{bugId}:
     patch:
       operationId: update
@@ -1735,9 +1881,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a28
+      security: *a30
       summary: Update a bug triage row
-      tags: *a29
+      tags: *a31
   /feature-relations:
     get:
       operationId: list
@@ -1757,10 +1903,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a30
+      security: &a32
         - access-token: []
       summary: List all Feature BLOCKS relations
-      tags: &a31
+      tags: &a33
         - feature-relations
     post:
       operationId: create
@@ -1802,9 +1948,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a30
+      security: *a32
       summary: Create a BLOCKS link (PO/PM only)
-      tags: *a31
+      tags: *a33
   /feature-relations/{id}:
     delete:
       operationId: remove
@@ -1839,9 +1985,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a30
+      security: *a32
       summary: Delete a Feature relation (PO/PM only)
-      tags: *a31
+      tags: *a33
   /projects:
     get:
       operationId: list
@@ -1861,10 +2007,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a32
+      security: &a34
         - access-token: []
-      summary: List Projects (multi-repo, RFC 0043)
-      tags: &a33
+      summary: List Projects (filtered by membership — RFC 0043 / 0048)
+      tags: &a35
         - projects
     post:
       operationId: create
@@ -1900,9 +2046,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a32
+      security: *a34
       summary: Create Project with GitHub credentials (PO)
-      tags: *a33
+      tags: *a35
   /projects/{id}:
     get:
       operationId: get
@@ -1931,9 +2077,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a32
+      security: *a34
       summary: Get Project status (no secrets)
-      tags: *a33
+      tags: *a35
     patch:
       operationId: update
       parameters:
@@ -1979,9 +2125,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a32
+      security: *a34
       summary: Update Project name and/or credentials (PO)
-      tags: *a33
+      tags: *a35
     delete:
       operationId: remove
       parameters:
@@ -2023,9 +2169,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a32
+      security: *a34
       summary: Delete Project (PO; blocked if Features remain)
-      tags: *a33
+      tags: *a35
   /projects/{id}/sync:
     post:
       operationId: sync
@@ -2066,9 +2212,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a32
+      security: *a34
       summary: Sync this Project’s Feature docs to GitHub via PR (PO)
-      tags: *a33
+      tags: *a35
   /docs-sync/connection:
     get:
       operationId: getConnection
@@ -2086,10 +2232,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a34
+      security: &a36
         - access-token: []
       summary: Get GitHub docs sync connection status
-      tags: &a35
+      tags: &a37
         - docs-sync
     put:
       operationId: upsert
@@ -2125,9 +2271,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a34
+      security: *a36
       summary: Upsert GitHub docs sync connection (PO only)
-      tags: *a35
+      tags: *a37
     delete:
       operationId: remove
       parameters: []
@@ -2156,9 +2302,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a34
+      security: *a36
       summary: Delete GitHub docs sync connection (PO only)
-      tags: *a35
+      tags: *a37
   /docs-sync/sync:
     post:
       operationId: sync
@@ -2194,9 +2340,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a34
+      security: *a36
       summary: Sync Feature docs to GitHub via PR (PO only)
-      tags: *a35
+      tags: *a37
   /ai/connection:
     get:
       operationId: getConnection
@@ -2214,10 +2360,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a36
+      security: &a38
         - access-token: []
       summary: Get own AI API key connection status
-      tags: &a37
+      tags: &a39
         - ai
     put:
       operationId: upsert
@@ -2247,9 +2393,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a36
+      security: *a38
       summary: Upsert own encrypted SpaceXSI (xAI) API key
-      tags: *a37
+      tags: *a39
     delete:
       operationId: remove
       parameters: []
@@ -2272,9 +2418,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a36
+      security: *a38
       summary: Delete own AI API key
-      tags: *a37
+      tags: *a39
   /ai/suggest-fields:
     post:
       operationId: suggestFields
@@ -2304,9 +2450,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a36
+      security: *a38
       summary: Suggest short process field text using other Projects’ Features (RFC 0044)
-      tags: *a37
+      tags: *a39
   /features/{id}/ai/suggest-scouting:
     post:
       operationId: suggest
@@ -2341,10 +2487,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a38
+      security: &a40
         - access-token: []
       summary: Suggest scouting rows via SpaceXSI (drafts only, no DB write)
-      tags: &a39
+      tags: &a41
         - ai
   /features/{id}/ai/apply-scouting:
     post:
@@ -2386,9 +2532,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a38
+      security: *a40
       summary: Apply selected AI scouting drafts as INVESTIGATING entries
-      tags: *a39
+      tags: *a41
   /project-import/analyze:
     post:
       operationId: analyze
@@ -2414,10 +2560,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a40
+      security: &a42
         - access-token: []
       summary: "Repo Scout: analyze 1–5 GitHub URLs into one import preview (RFC 0045)"
-      tags: &a41
+      tags: &a43
         - project-import
   /project-import/apply:
     post:
@@ -2450,9 +2596,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a40
+      security: *a42
       summary: "PO: create Feature + INVESTIGATING scouting from Repo Scout preview"
-      tags: *a41
+      tags: *a43
   /test-inventory:
     get:
       operationId: list
@@ -2487,10 +2633,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: &a42
+      security: &a44
         - access-token: []
       summary: List risk-based test inventory rows
-      tags: &a43
+      tags: &a45
         - test-inventory
     post:
       operationId: create
@@ -2526,9 +2672,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a42
+      security: *a44
       summary: Create a test inventory row
-      tags: *a43
+      tags: *a45
   /test-inventory/seed:
     post:
       operationId: seed
@@ -2548,9 +2694,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a42
+      security: *a44
       summary: Seed default inventory rows if the table is empty
-      tags: *a43
+      tags: *a45
   /test-inventory/{id}:
     patch:
       operationId: update
@@ -2597,9 +2743,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a42
+      security: *a44
       summary: Update a test inventory row
-      tags: *a43
+      tags: *a45
     delete:
       operationId: remove
       parameters:
@@ -2629,9 +2775,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiFailureEnvelopeDto"
-      security: *a42
+      security: *a44
       summary: Delete a test inventory row
-      tags: *a43
+      tags: *a45
 info:
   title: Scoutbook API
   description: Scoutbook backend — structured decision records for PO/PM/Developer/QA teams. Auth uses
@@ -2856,6 +3002,36 @@ components:
       required:
         - accessToken
         - user
+    UpdateAccessMatrixDto:
+      type: object
+      properties:
+        matrix:
+          type: object
+          description: Role → menuKey → boolean matrix (RFC 0047)
+          additionalProperties: true
+        abilityMatrix:
+          type: object
+          description: Role → feature ability → boolean matrix (RFC 0047)
+          additionalProperties: true
+      required:
+        - matrix
+        - abilityMatrix
+    UpdateAccessProjectDto:
+      type: object
+      properties:
+        userId:
+          type: number
+          example: 2
+        projectIds:
+          example:
+            - 1
+            - 2
+          type: array
+          items:
+            type: number
+      required:
+        - userId
+        - projectIds
     CreateFeatureDto:
       type: object
       properties:
@@ -2973,7 +3149,7 @@ components:
       properties:
         stage:
           type: string
-          enum: &a44
+          enum: &a46
             - IDEA
             - SCOUTING
             - RFC
@@ -2997,12 +3173,12 @@ components:
           example: 1
         fromStage:
           type: string
-          enum: *a44
+          enum: *a46
           nullable: true
           example: IDEA
         toStage:
           type: string
-          enum: *a44
+          enum: *a46
           example: SCOUTING
         changedByUserId:
           type: number
@@ -3040,7 +3216,7 @@ components:
           example: PO only
         status:
           type: string
-          enum: &a45
+          enum: &a47
             - READY
             - DECISION_REQUIRED
             - INVESTIGATING
@@ -3102,7 +3278,7 @@ components:
           description: Required when status is READY
         status:
           type: string
-          enum: *a45
+          enum: *a47
           example: INVESTIGATING
       required:
         - question
@@ -3125,7 +3301,7 @@ components:
           maxLength: 300
         status:
           type: string
-          enum: *a45
+          enum: *a47
     DecisionNeededItemResponseDto:
       type: object
       properties:
@@ -3140,7 +3316,7 @@ components:
           example: GitHub Docs Sync
         featureStage:
           type: string
-          enum: *a44
+          enum: *a46
           example: SCOUTING
         riskTier:
           type: string
@@ -3195,7 +3371,7 @@ components:
           example: GitHub Docs Sync
         featureStage:
           type: string
-          enum: *a44
+          enum: *a46
           example: SCOUTING
         riskTier:
           type: string
@@ -3218,7 +3394,7 @@ components:
           example: ""
         status:
           type: string
-          enum: *a45
+          enum: *a47
           example: INVESTIGATING
         updatedAt:
           type: string
@@ -3246,7 +3422,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a46
+          enum: &a48
             - NOT_CHECKED
             - NOT_NEEDED
             - NEEDED
@@ -3294,7 +3470,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a46
+          enum: *a48
           example: NOT_NEEDED
         changesSharedApi:
           type: boolean
@@ -3329,7 +3505,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a47
+          enum: &a49
             - DRAFT
             - ACCEPTED
             - REJECTED
@@ -3376,7 +3552,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a47
+          enum: *a49
           example: DRAFT
         summary:
           type: string
@@ -3406,7 +3582,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a48
+          enum: &a50
             - NOT_STARTED
             - IN_PROGRESS
             - READY
@@ -3462,7 +3638,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a48
+          enum: *a50
           example: IN_PROGRESS
         happyPathCovered:
           type: boolean
@@ -3504,7 +3680,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a49
+          enum: &a51
             - NOT_STARTED
             - IN_PROGRESS
             - READY
@@ -3552,7 +3728,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a49
+          enum: *a51
           example: READY
         unitPlanned:
           type: boolean
@@ -3586,7 +3762,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a50
+          enum: &a52
             - NOT_STARTED
             - WATCHING
             - HEALTHY
@@ -3650,7 +3826,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a50
+          enum: *a52
           example: WATCHING
         failureRateChecked:
           type: boolean
@@ -3703,7 +3879,7 @@ components:
           example: Implement it
         poValue:
           type: string
-          enum: &a51
+          enum: &a53
             - ""
             - R
             - A
@@ -3712,23 +3888,23 @@ components:
           example: I
         pmValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: I
         developerValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: R
         qaValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: I
         designerValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: C
         techLeadValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: C
         sortOrder:
           type: number
@@ -3761,27 +3937,27 @@ components:
           maxLength: 120
         poValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: I
         pmValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: I
         developerValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: R
         qaValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: I
         designerValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: C
         techLeadValue:
           type: string
-          enum: *a51
+          enum: *a53
           example: C
         sortOrder:
           type: number
@@ -3814,7 +3990,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a52
+          enum: &a54
             - NOT_STARTED
             - IN_PROGRESS
             - READY_FOR_TEST
@@ -3853,7 +4029,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a52
+          enum: *a54
           example: IN_PROGRESS
         summary:
           type: string
@@ -3880,7 +4056,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a53
+          enum: &a55
             - NOT_STARTED
             - IN_PROGRESS
             - PASSED
@@ -3927,7 +4103,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a53
+          enum: *a55
           example: IN_PROGRESS
         unitOrIntegrationPassed:
           type: boolean
@@ -3962,7 +4138,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a54
+          enum: &a56
             - NOT_STARTED
             - IN_PROGRESS
             - APPROVED
@@ -4017,7 +4193,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a54
+          enum: *a56
           example: IN_PROGRESS
         acceptanceCriteriaMet:
           type: boolean
@@ -4060,7 +4236,7 @@ components:
           example: 1
         status:
           type: string
-          enum: &a55
+          enum: &a57
             - NOT_STARTED
             - SHIPPED
             - OBSERVING
@@ -4100,7 +4276,7 @@ components:
       properties:
         status:
           type: string
-          enum: *a55
+          enum: *a57
           example: SHIPPED
         summary:
           type: string
@@ -4136,14 +4312,14 @@ components:
           example: 1. Open on phone 2. Tap Assign
         bugType:
           type: string
-          enum: &a56
+          enum: &a58
             - REGRESSION
             - SCOUTING_GAP
             - UNSURE
           example: REGRESSION
         riskTier:
           type: string
-          enum: &a57
+          enum: &a59
             - P1
             - P2
             - P3
@@ -4151,7 +4327,7 @@ components:
           example: P2
         status:
           type: string
-          enum: &a58
+          enum: &a60
             - OPEN
             - RESOLVED
             - ESCALATED_TO_PO
@@ -4195,15 +4371,15 @@ components:
           maxLength: 500
         bugType:
           type: string
-          enum: *a56
+          enum: *a58
           example: REGRESSION
         riskTier:
           type: string
-          enum: *a57
+          enum: *a59
           example: P2
         status:
           type: string
-          enum: *a58
+          enum: *a60
           example: OPEN
       required:
         - whatHappened
@@ -4223,13 +4399,13 @@ components:
           maxLength: 500
         bugType:
           type: string
-          enum: *a56
+          enum: *a58
         riskTier:
           type: string
-          enum: *a57
+          enum: *a59
         status:
           type: string
-          enum: *a58
+          enum: *a60
     FeatureRelationResponseDto:
       type: object
       properties:
@@ -4244,7 +4420,7 @@ components:
           example: 2
         type:
           type: string
-          enum: &a59
+          enum: &a61
             - BLOCKS
           example: BLOCKS
         createdByUserId:
@@ -4271,7 +4447,7 @@ components:
           example: 2
         type:
           type: string
-          enum: *a59
+          enum: *a61
           example: BLOCKS
       required:
         - fromFeatureId
@@ -4334,7 +4510,7 @@ components:
           example: https://github.com/acme/app
         authMode:
           type: string
-          enum: &a60
+          enum: &a62
             - PAT
             - GITHUB_APP
           example: PAT
@@ -4360,7 +4536,7 @@ components:
           type: string
         authMode:
           type: string
-          enum: *a60
+          enum: *a62
         token:
           type: string
         githubAppId:
@@ -4397,7 +4573,7 @@ components:
           example: https://github.com/acme/app
         authMode:
           type: string
-          enum: *a60
+          enum: *a62
           example: PAT
         hasToken:
           type: boolean
@@ -4445,7 +4621,7 @@ components:
           example: https://github.com/acme/app
         authMode:
           type: string
-          enum: *a60
+          enum: *a62
           example: PAT
           description: Defaults to PAT when omitted
         token:
@@ -4701,7 +4877,7 @@ components:
           example: packages/types
         tier:
           type: string
-          enum: &a61
+          enum: &a63
             - P1
             - P2
             - P3
@@ -4744,7 +4920,7 @@ components:
           maxLength: 200
         tier:
           type: string
-          enum: *a61
+          enum: *a63
           example: P1
         why:
           type: string
@@ -4769,7 +4945,7 @@ components:
           maxLength: 200
         tier:
           type: string
-          enum: *a61
+          enum: *a63
         why:
           type: string
           maxLength: 300

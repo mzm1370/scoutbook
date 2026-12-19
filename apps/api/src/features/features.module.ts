@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccessModule } from '@api/access/access.module.js';
 import { AuthModule } from '@api/auth/auth.module.js';
 import { DocsSyncModule } from '@api/docs-sync/docs-sync.module.js';
 import { Feature } from '@api/features/entities/feature.entity.js';
@@ -52,6 +53,7 @@ import { ScoutingService } from '@api/features/scouting.service.js';
 @Module({
   imports: [
     AuthModule,
+    AccessModule,
     DocsSyncModule,
     TypeOrmModule.forFeature([
       Feature,

@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from '@scoutbook/ui/components/select';
 import { useAbility } from '@web/auth/AbilityContext';
+import { useAuth } from '@web/auth/AuthContext';
 import { useProject } from '@web/projects/ProjectContext';
 
 /** True on `/features/:id` detail (not list or `/features/new`). */
@@ -24,11 +25,17 @@ function useOnFeatureDetail(): boolean {
 
 /** Compact active-project control for the dashboard header (RFC 0043). */
 export function ProjectSwitcher() {
+  const { user } = useAuth();
   const { projects, activeProjectId, activeProject, setActiveProjectId, loading } =
     useProject();
   const ability = useAbility();
   const canManageProjects = ability.can('manage', 'Project');
   const locked = useOnFeatureDetail();
+
+  /** Admin uses System-only nav — project scope is irrelevant (RFC 0047 / 0048). */
+  if (user?.role === 'ADMIN') {
+    return null;
+  }
 
   if (loading && projects.length === 0) {
     return (

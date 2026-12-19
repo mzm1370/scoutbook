@@ -118,6 +118,23 @@ export class HttpClient {
     );
   }
 
+  put<T>(
+    path: string,
+    body: unknown,
+    token?: string | null,
+    options?: HttpRequestOptions,
+  ) {
+    return this.request<T>(
+      path,
+      {
+        ...options,
+        method: 'PUT',
+        body: JSON.stringify(body),
+      },
+      token,
+    );
+  }
+
   delete<T>(path: string, token?: string | null, options?: HttpRequestOptions) {
     return this.request<T>(path, { ...options, method: 'DELETE' }, token);
   }

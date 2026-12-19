@@ -3,20 +3,24 @@ import {
   ChevronRight,
   ClipboardList,
   Columns3,
+  Eye,
   FolderGit2,
   GitBranch,
+  KeyRound,
   LayoutDashboard,
   ListTodo,
   LogOut,
   Network,
   Plus,
   Settings2,
+  Shield,
   ShieldAlert,
   Table2,
   Users,
   type LucideIcon,
 } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
+import type { AnyNavMenuKey } from '@scoutbook/types';
 import {
   Sidebar,
   SidebarContent,
@@ -35,11 +39,13 @@ import {
   SidebarSeparator,
 } from '@scoutbook/ui/components/sidebar';
 import { useAbility } from '@web/auth/AbilityContext';
+import { useAccessMenus } from '@web/auth/AccessMenusContext';
 import { useAuth } from '@web/auth/AuthContext';
 
 type NavVisibility = {
   canCreateFeature: boolean;
   isAdmin: boolean;
+  menus: Set<AnyNavMenuKey>;
 };
 
 type NavLinkItem = {
@@ -47,8 +53,9 @@ type NavLinkItem = {
   to: string;
   label: string;
   icon: LucideIcon;
+  menuKey: AnyNavMenuKey;
   end?: boolean;
-  /** When set, item is shown only if the predicate returns true. */
+  /** Extra gate beyond menuKey (e.g. CASL create Feature). */
   visible?: (ctx: NavVisibility) => boolean;
 };
 
@@ -57,12 +64,12 @@ type NavSubItem = {
   id: string;
   label: string;
   icon: LucideIcon;
-  /** Primary destination when the parent row is activated (icon mode / Enter). */
   to: string;
   matchPrefix: string;
   children: Array<{
     to: string;
     label: string;
+    menuKey: AnyNavMenuKey;
     icon?: LucideIcon;
     end?: boolean;
     visible?: (ctx: NavVisibility) => boolean;
@@ -74,6 +81,8 @@ type NavItem = NavLinkItem | NavSubItem;
 type NavCategory = {
   id: string;
   label: string;
+  /** When true, category is hidden for ADMIN (ops System-only — RFC 0047). */
+  hideForAdmin?: boolean;
   items: NavItem[];
 };
 
@@ -81,14 +90,30 @@ const navCategories: NavCategory[] = [
   {
     id: 'overview',
     label: 'Overview',
+    hideForAdmin: true,
     items: [
-      { kind: 'link', to: '/', label: 'Home', icon: LayoutDashboard, end: true },
-      { kind: 'link', to: '/board', label: 'Board', icon: Columns3, end: true },
+      {
+        kind: 'link',
+        to: '/',
+        label: 'Home',
+        icon: LayoutDashboard,
+        menuKey: 'home',
+        end: true,
+      },
+      {
+        kind: 'link',
+        to: '/board',
+        label: 'Board',
+        icon: Columns3,
+        menuKey: 'board',
+        end: true,
+      },
     ],
   },
   {
     id: 'delivery',
     label: 'Delivery',
+    hideForAdmin: true,
     items: [
       {
         kind: 'submenu',
@@ -102,12 +127,14 @@ const navCategories: NavCategory[] = [
             to: '/features',
             label: 'All features',
             icon: ClipboardList,
+            menuKey: 'features',
             end: true,
           },
           {
             to: '/features/new',
             label: 'New feature',
             icon: Plus,
+            menuKey: 'features.new',
             end: true,
             visible: (ctx) => ctx.canCreateFeature,
           },
@@ -118,6 +145,7 @@ const navCategories: NavCategory[] = [
         to: '/import',
         label: 'Repo Scout',
         icon: FolderGit2,
+        menuKey: 'import',
         end: true,
       },
       {
@@ -125,6 +153,7 @@ const navCategories: NavCategory[] = [
         to: '/lifecycle',
         label: 'Lifecycle',
         icon: GitBranch,
+        menuKey: 'lifecycle',
         end: true,
       },
       {
@@ -132,6 +161,7 @@ const navCategories: NavCategory[] = [
         to: '/graph',
         label: 'Dependency graph',
         icon: Network,
+        menuKey: 'graph',
         end: true,
       },
     ],
@@ -139,12 +169,14 @@ const navCategories: NavCategory[] = [
   {
     id: 'process',
     label: 'Process',
+    hideForAdmin: true,
     items: [
       {
         kind: 'link',
         to: '/decisions',
         label: 'Decisions needed',
         icon: ListTodo,
+        menuKey: 'decisions',
         end: true,
       },
       {
@@ -152,6 +184,7 @@ const navCategories: NavCategory[] = [
         to: '/ambiguity',
         label: 'Ambiguity tracking',
         icon: Table2,
+        menuKey: 'ambiguity',
         end: true,
       },
     ],
@@ -159,12 +192,14 @@ const navCategories: NavCategory[] = [
   {
     id: 'quality',
     label: 'Quality',
+    hideForAdmin: true,
     items: [
       {
         kind: 'link',
         to: '/inventory',
         label: 'Test inventory',
         icon: ShieldAlert,
+        menuKey: 'inventory',
         end: true,
       },
     ],
@@ -178,14 +213,50 @@ const navCategories: NavCategory[] = [
         to: '/users',
         label: 'Users',
         icon: Users,
+        menuKey: 'users',
         end: true,
         visible: (ctx) => ctx.isAdmin,
+      },
+      {
+        kind: 'submenu',
+        id: 'access',
+        label: 'Access',
+        icon: KeyRound,
+        to: '/access/menus',
+        matchPrefix: '/access',
+        children: [
+          {
+            to: '/access/menus',
+            label: 'Menus',
+            icon: Eye,
+            menuKey: 'access',
+            end: true,
+            visible: (ctx) => ctx.isAdmin,
+          },
+          {
+            to: '/access/permissions',
+            label: 'Permissions',
+            icon: Shield,
+            menuKey: 'access',
+            end: true,
+            visible: (ctx) => ctx.isAdmin,
+          },
+          {
+            to: '/access/projects',
+            label: 'Projects',
+            icon: FolderGit2,
+            menuKey: 'access',
+            end: true,
+            visible: (ctx) => ctx.isAdmin,
+          },
+        ],
       },
       {
         kind: 'link',
         to: '/settings',
         label: 'Settings',
         icon: Settings2,
+        menuKey: 'settings',
         end: true,
         visible: (ctx) => ctx.isAdmin,
       },
@@ -200,6 +271,11 @@ function pathIsActive(
 ): boolean {
   if (end) return pathname === to;
   return pathname === to || pathname.startsWith(`${to}/`);
+}
+
+function linkVisible(item: NavLinkItem, visibility: NavVisibility): boolean {
+  if (!visibility.menus.has(item.menuKey)) return false;
+  return item.visible?.(visibility) ?? true;
 }
 
 function NavLinkRow({
@@ -238,16 +314,21 @@ function NavSubmenu({
 }) {
   const Icon = item.icon;
   const panelId = useId();
-  const inSection = pathname === item.matchPrefix || pathname.startsWith(`${item.matchPrefix}/`);
+  const inSection =
+    pathname === item.matchPrefix ||
+    pathname.startsWith(`${item.matchPrefix}/`);
   const [open, setOpen] = useState(inSection);
 
   useEffect(() => {
     if (inSection) setOpen(true);
   }, [inSection]);
 
-  const children = item.children.filter(
-    (child) => child.visible?.(visibility) ?? true,
-  );
+  const children = item.children.filter((child) => {
+    if (!visibility.menus.has(child.menuKey)) return false;
+    return child.visible?.(visibility) ?? true;
+  });
+
+  if (children.length === 0) return null;
 
   return (
     <SidebarMenuItem>
@@ -308,11 +389,13 @@ function NavSubmenu({
 export function AppSidebar() {
   const { logout } = useAuth();
   const ability = useAbility();
+  const { menus } = useAccessMenus();
   const location = useLocation();
   const pathname = location.pathname;
   const visibility: NavVisibility = {
     canCreateFeature: ability.can('create', 'Feature'),
-    isAdmin: ability.can('manage', 'User'),
+    isAdmin: ability.can('manage', 'AccessPolicy'),
+    menus,
   };
 
   return (
@@ -321,7 +404,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild tooltip="Scoutbook home">
-              <NavLink to="/" end>
+              <NavLink to={visibility.isAdmin ? '/users' : '/'} end>
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold tracking-tight">
                   SB
                 </div>
@@ -340,38 +423,66 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        {navCategories.map((category, index) => (
-          <SidebarGroup key={category.id}>
-            {index > 0 ? <SidebarSeparator className="mb-2" /> : null}
-            <SidebarGroupLabel>{category.label}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {category.items.map((item) => {
-                  if (item.kind === 'link') {
-                    if (item.visible && !item.visible(visibility)) {
-                      return null;
+        {navCategories.map((category, index) => {
+          if (category.hideForAdmin && visibility.isAdmin) {
+            return null;
+          }
+
+          const visibleItems = category.items.filter((item) => {
+            if (item.kind === 'link') {
+              return linkVisible(item, visibility);
+            }
+            return item.children.some((child) => {
+              if (!visibility.menus.has(child.menuKey)) return false;
+              return child.visible?.(visibility) ?? true;
+            });
+          });
+
+          if (visibleItems.length === 0) return null;
+
+          const shownBefore = navCategories
+            .slice(0, index)
+            .some((c) => {
+              if (c.hideForAdmin && visibility.isAdmin) return false;
+              return c.items.some((item) => {
+                if (item.kind === 'link') return linkVisible(item, visibility);
+                return item.children.some((child) => {
+                  if (!visibility.menus.has(child.menuKey)) return false;
+                  return child.visible?.(visibility) ?? true;
+                });
+              });
+            });
+
+          return (
+            <SidebarGroup key={category.id}>
+              {shownBefore ? <SidebarSeparator className="mb-2" /> : null}
+              <SidebarGroupLabel>{category.label}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {visibleItems.map((item) => {
+                    if (item.kind === 'link') {
+                      return (
+                        <NavLinkRow
+                          key={item.to}
+                          item={item}
+                          pathname={pathname}
+                        />
+                      );
                     }
                     return (
-                      <NavLinkRow
-                        key={item.to}
+                      <NavSubmenu
+                        key={item.id}
                         item={item}
                         pathname={pathname}
+                        visibility={visibility}
                       />
                     );
-                  }
-                  return (
-                    <NavSubmenu
-                      key={item.id}
-                      item={item}
-                      pathname={pathname}
-                      visibility={visibility}
-                    />
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          );
+        })}
       </SidebarContent>
 
       <SidebarFooter>
